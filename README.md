@@ -8,7 +8,7 @@ https://g4m3r-official.github.io/g4case/
 
 ## Funkcje
 
-- 7 tematycznych skrzynek i 63 skiny
+- 8 tematycznych skrzynek i 72 skiny, w tym Loteria 97%
 - animowane otwieranie skrzynek
 - ekwipunek, indeks skinów i automatyczna sprzedaż duplikatów
 - upgrader przyjmujący do 4 skinów

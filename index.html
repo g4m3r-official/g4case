@@ -793,7 +793,8 @@ var CONDITIONS = [
   {name:"Mocno zużyty", short:"WW", mult:0.85, w:20, float:[0.38,0.45]},
   {name:"Hartowany w bojach", short:"BS", mult:0.70, w:10, float:[0.45,0.80]}
 ];
-/* items: [broń, nazwa, wzór] — wartość = koszt skrzynki × mnożnik z tablicy mults */
+/* items: [broń, nazwa, wzór] — wartość = koszt skrzynki × mnożnik z tablicy mults.
+   Skrzynka może też podać własne weights / rarities / values (tak robi Loteria 97%). */
 var CASES = [
  {id:"neon", name:"Neonowa Ulica", cost:50, hue:315, symbol:"bolt",
   desc:"Miejskie neony, chrom i wyścigi o północy. Idealna skrzynka na start.",
@@ -836,13 +837,22 @@ var CASES = [
   mults:[0.06,0.10,0.18,0.36,0.65,1.3,2.6,5,16],
   items:[["pistol","Mapa Skarbów","camo"],["smg","Papuga Kapitana","splat"],["shotgun","Armata Pokładowa","hex"],
          ["rifle","Czarna Bandera","stripes"],["axe","Kordelas","shards"],["sniper","Luneta Kapitana","stars"],
-         ["pistol","Złoty Dublon","hex"],["knife","Hak Kapitana","waves"],["rifle","Skarb Siedmiu Mórz","stars"]]}
+         ["pistol","Złoty Dublon","hex"],["knife","Hak Kapitana","waves"],["rifle","Skarb Siedmiu Mórz","stars"]]},
+ {id:"lottery", name:"Loteria 97%", cost:200, hue:130, symbol:"percent",
+  desc:"97% szans na najtańszy skin w całej grze — wart dokładnie 1 monetę. Pozostałe 3% to rzadkie skiny o szansach liczonych w ułamkach procenta. Loteria w czystej postaci!",
+  weights:[97,1.2,0.7,0.45,0.3,0.18,0.1,0.05,0.02],
+  rarities:["common","rare","rare","epic","epic","legendary","legendary","mythic","mythic"],
+  values:[1,700,1300,2600,5200,10500,22000,52000,130000],
+  items:[["pistol","Najtańszy Skin Świata","camo"],["smg","Szczęśliwy Los","stripes"],["shotgun","Złoty Bilet","hex"],
+         ["rifle","Czterolistna Koniczyna","splat"],["pistol","Koło Fortuny","waves"],["sniper","Strzał w Dziesiątkę","stars"],
+         ["knife","Siódemka Szczęścia","shards"],["gloves","Rękawice Milionera","circuit"],["rifle","Jackpot g4m3ra","flames"]]}
 ];
 CASES.forEach(function(c){
   c.items = c.items.map(function(it,i){
     return {caseId:c.id, idx:i, weapon:it[0], name:it[1], pattern:it[2],
-            rarity:RARITY_BY_IDX[i], weight:WEIGHTS[i],
-            value:Math.max(1,Math.round(c.cost*c.mults[i]))};
+            rarity:(c.rarities ? c.rarities[i] : RARITY_BY_IDX[i]),
+            weight:(c.weights ? c.weights[i] : WEIGHTS[i]),
+            value:(c.values ? c.values[i] : Math.max(1,Math.round(c.cost*c.mults[i])))};
   });
 });
 var CATALOG = [];
@@ -892,6 +902,7 @@ var stakeUids = [], targetRef = null, spinning = false, upgrading = false;
 /* ================= POMOCNICZE ================= */
 var fmt = new Intl.NumberFormat("pl-PL");
 function n(x){ return fmt.format(Math.round(x)); }
+function fmtChance(x){ return String(Math.round(x*100)/100).replace(".",","); }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
 function rand(a,b){ return a + Math.random()*(b-a); }
@@ -1039,7 +1050,8 @@ var SYMBOLS = {
   planet:'<circle r="13"/><ellipse rx="27" ry="8" transform="rotate(-18)"/>',
   flame:'<path d="M0 -27 q16 16 13 32 q-2 13 -13 13 q-11 0 -13 -13 q-2 -10 5 -18 q1 7 6 9 q-3 -13 2 -23 z"/>',
   crown:'<path d="M-24 16 L-28 -12 L-10 2 L0 -20 L10 2 L28 -12 L24 16 Z"/><rect x="-24" y="20" width="48" height="6" rx="3"/>',
-  anchor:'<circle cx="0" cy="-18" r="6" fill="none"/><path d="M0 -12 V22 M-13 -4 H13 M-20 8 q2 16 20 16 q18 0 20 -16 M-20 8 l-4 -9 M-20 8 l9 -3 M20 8 l4 -9 M20 8 l-9 -3" fill="none"/>'
+  anchor:'<circle cx="0" cy="-18" r="6" fill="none"/><path d="M0 -12 V22 M-13 -4 H13 M-20 8 q2 16 20 16 q18 0 20 -16 M-20 8 l-4 -9 M-20 8 l9 -3 M20 8 l4 -9 M20 8 l-9 -3" fill="none"/>',
+  percent:'<circle cx="-13" cy="-13" r="8" fill="none"/><circle cx="13" cy="13" r="8" fill="none"/><path d="M16 -24 L-16 24" fill="none"/>'
 };
 function crateSVG(c){
   var id = "crate" + c.id;
@@ -1092,7 +1104,10 @@ var ACHIEVEMENTS = [
  {id:"museum", t:"Muzeum skinów", d:"Odkryj 25 różnych skinów", rw:1500, test:function(){return Object.keys(S.discovered||{}).length>=25;}},
  {id:"autosell",t:"Porządek w ekwipunku", d:"Sprzedaj 10 duplikatów automatycznie (Indeks)", rw:500, test:function(){return (S.stats.autoSold||0)>=10;}},
  {id:"fullcase",t:"Kompletna kolekcja", d:"Odkryj wszystkie 9 skinów z jednej skrzynki", rw:3000, test:function(){
-   return CASES.some(function(c){ return c.items.every(function(it){ return S.discovered && S.discovered[c.id+":"+it.idx]; }); }); }}
+   return CASES.some(function(c){ return c.items.every(function(it){ return S.discovered && S.discovered[c.id+":"+it.idx]; }); }); }},
+ {id:"lottery",t:"Trzy procent szczęścia", d:"Odkryj rzadki skin z Loterii 97% (nie ten za 1 monetę)", rw:1000, test:function(){
+   for(var i=1;i<9;i++) if(S.discovered && S.discovered["lottery:"+i]) return true;
+   return false; }}
 ];
 function checkAchievements(){
   ACHIEVEMENTS.forEach(function(a){
@@ -1170,10 +1185,14 @@ function grantItem(it, opts){
 }
 
 /* ================= SKRZYNKI: WIDOK ================= */
-function oddsBar(c){
+function raritySums(c){
   var sums={}; c.items.forEach(function(it){ sums[it.rarity]=(sums[it.rarity]||0)+it.weight; });
-  return ["common","rare","epic","legendary","mythic"].map(function(r){
-    return '<i style="width:'+sums[r]+'%;background:'+RARITIES[r].hex+'" title="'+RARITIES[r].name+': '+sums[r]+'%"></i>';
+  return sums;
+}
+function oddsBar(c){
+  var sums=raritySums(c);
+  return ["common","rare","epic","legendary","mythic"].filter(function(r){ return sums[r]>0; }).map(function(r){
+    return '<i style="width:'+sums[r]+'%;background:'+RARITIES[r].hex+'" title="'+RARITIES[r].name+': '+fmtChance(sums[r])+'%"></i>';
   }).join("");
 }
 function renderCases(){
@@ -1184,14 +1203,15 @@ function renderCases(){
         + '<div class="thumb">'+weaponSVG(it)+'</div>'
         + '<div><div class="nm">'+esc(it.name)+' <span class="disc-badge" data-disc="'+c.id+':'+it.idx+'"></span></div><div class="meta" style="color:'+RARITIES[it.rarity].color+';font-weight:700">'
         + RARITIES[it.rarity].name+'</div></div>'
-        + '<div class="pr">'+n(it.value)+'<small>szansa '+String(it.weight).replace(".",",")+'%</small></div></div>';
+        + '<div class="pr">'+n(it.value)+'<small>szansa '+fmtChance(it.weight)+'%</small></div></div>';
     }).join("");
+    var sums=raritySums(c);
     return '<article class="case-card">'
       + '<div class="case-art" style="--glow:hsla('+c.hue+',85%,55%,.4);background:linear-gradient(180deg,hsl('+c.hue+',45%,17%),hsl('+c.hue+',50%,10%))">'+crateSVG(c)+'</div>'
       + '<div class="case-body"><h3>'+esc(c.name)+'</h3><p class="desc">'+esc(c.desc)+'</p>'
       + (c.id==="dragon" ? '<div style="text-align:right"><span class="hidden-code" aria-hidden="true">SMOCZY-DAR</span></div>' : '')
       + '<div class="odds">'+oddsBar(c)+'</div>'
-      + '<div class="odds-lab"><span>Pospolite 65%</span><span>Mityczne 1,5%</span></div>'
+      + '<div class="odds-lab"><span>Pospolite '+fmtChance(sums.common||0)+'%</span><span>Mityczne '+fmtChance(sums.mythic||0)+'%</span></div>'
       + '<div style="font-size:.93rem;color:var(--muted)">Główna wygrana: <b style="color:'+RARITIES.mythic.color+'">'
       + esc(jackpot.name)+'</b> · <b style="color:var(--gold)">'+n(jackpot.value)+'</b> monet</div>'
       + '<div class="collection-line" data-collection="'+c.id+'"></div>'
@@ -1791,7 +1811,9 @@ function shopOffers(slot){
         if(roll<=0){ rarity=rarityPool[j].rarity; break; }
       }
     }
-    var pool=CATALOG.filter(function(it){ return it.rarity===rarity; });
+    /* Skiny z Loterii 97% nie trafiają do sklepu — rzadkie mają wypadać tylko z loterii,
+       a ten za 1 monetę nie ma czego szukać na półce. */
+    var pool=CATALOG.filter(function(it){ return it.rarity===rarity && it.caseId!=="lottery"; });
     var base=null, guard=0;
     do{
       base=pool[Math.floor(rng()*pool.length)];
@@ -2156,7 +2178,7 @@ function renderIndex(){
         + '<div class="item-art">'+flag+weaponSVG(it)+'</div>'
         + '<div class="item-body"><div class="rar">'+r.name+'</div>'
         + '<div class="nm">'+esc(it.name)+'</div>'
-        + '<div class="meta">Skrzynka: '+esc(c.name)+'<br>szansa wypadnięcia: '+String(it.weight).replace(".",",")+'%</div>'
+        + '<div class="meta">Skrzynka: '+esc(c.name)+'<br>szansa wypadnięcia: '+fmtChance(it.weight)+'%</div>'
         + '<div class="price">'+n(it.value)+' monet <span class="price-boost" style="color:var(--muted)">wartość bazowa</span></div>'
         + '<div class="meta">'+statusLine+'</div>'
         + '</div></article>';
