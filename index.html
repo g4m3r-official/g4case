@@ -933,11 +933,11 @@ var CASES = [
          ["rifle","Czarna Bandera","stripes"],["axe","Kordelas","shards"],["sniper","Luneta Kapitana","stars"],
          ["pistol","Złoty Dublon","hex"],["knife","Hak Kapitana","waves"],["rifle","Skarb Siedmiu Mórz","stars"]]},
  {id:"lottery", name:"Loteria 97%", cost:200, hue:130, symbol:"percent",
-  desc:"97% szans na najtańszy skin w całej grze — wart dokładnie 1 monetę. Pozostałe 3% to rzadkie skiny o szansach liczonych w ułamkach procenta. Loteria w czystej postaci!",
+  desc:"97% szans na Sraczkowatego — najtańszy skin w całej grze, wart dokładnie 1 monetę. Pozostałe 3% to rzadkie skiny o szansach liczonych w ułamkach procenta. Loteria w czystej postaci!",
   weights:[97,1.2,0.7,0.45,0.3,0.18,0.1,0.05,0.02],
   rarities:["common","rare","rare","epic","epic","legendary","legendary","mythic","mythic"],
   values:[1,700,1300,2600,5200,10500,22000,52000,130000],
-  items:[["pistol","Najtańszy Skin Świata","camo"],["smg","Szczęśliwy Los","stripes"],["shotgun","Złoty Bilet","hex"],
+  items:[["pistol","Sraczkowaty","camo"],["smg","Szczęśliwy Los","stripes"],["shotgun","Złoty Bilet","hex"],
          ["rifle","Czterolistna Koniczyna","splat"],["pistol","Koło Fortuny","waves"],["sniper","Strzał w Dziesiątkę","stars"],
          ["knife","Siódemka Szczęścia","shards"],["gloves","Rękawice Milionera","circuit"],["rifle","Jackpot g4m3ra","flames"]]}
 ];
@@ -982,7 +982,17 @@ function normalizeState(raw){
   out.infiniteCoins=!!out.infiniteCoins;
   out.discovered=Object.assign({}, (raw && raw.discovered) || {});
   out.inventory.forEach(function(it){
-    if(it && it.caseId) out.discovered[it.caseId+":"+it.idx]=true;
+    if(it && it.caseId){
+      out.discovered[it.caseId+":"+it.idx]=true;
+      /* Nazwa skina pochodzi z katalogu — dzięki temu zapisane kopie
+         też dostają nową nazwę po zmianie w CASES. */
+      for(var i=0;i<CASES.length;i++){
+        if(CASES[i].id===it.caseId && CASES[i].items[it.idx]){
+          it.name=CASES[i].items[it.idx].name;
+          break;
+        }
+      }
+    }
   });
   out.upHistory=Array.isArray(out.upHistory) ? out.upHistory.slice(0,8) : [];
   out.jpHistory=Array.isArray(out.jpHistory) ? out.jpHistory.slice(0,8) : [];
