@@ -14,6 +14,7 @@ https://g4m3r-official.github.io/g4case/
 - upgrader przyjmujący do 4 skinów
 - sklep zmieniający się co 5 minut
 - walki na skrzynki z botem
+- Jackpot z botami: do 6 skinów do puli i trzy przedziały wpłat
 - poziomy, osiągnięcia, bonusy i ukryte kody
 - opcjonalny zapis w chmurze przez Firebase
 

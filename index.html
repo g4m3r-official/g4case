@@ -123,6 +123,57 @@ h1,h2,h3,.num{font-family:"Oxanium","Barlow",sans-serif}
 .battle-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .battle-note{color:var(--muted);text-align:center;margin:12px auto 0;max-width:680px;line-height:1.5}
 
+/* ---------- jackpot ---------- */
+.jp-tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-bottom:18px}
+.jp-tier{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 18px;
+  text-align:left;color:var(--text);box-shadow:var(--shadow)}
+.jp-tier .t{font-family:"Oxanium",sans-serif;font-weight:800;font-size:1.12rem}
+.jp-tier .range{font-family:"Oxanium",sans-serif;font-weight:800;font-size:1.35rem;color:var(--gold);margin:3px 0}
+.jp-tier .d{color:var(--muted);font-size:.9rem;line-height:1.45}
+.jp-tier.on{border-color:var(--gold2);background:color-mix(in srgb,var(--gold2) 10%,var(--panel))}
+.jp-layout{display:grid;grid-template-columns:minmax(320px,5fr) 7fr;gap:18px;align-items:start}
+.jp-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.jp-total{font-family:"Oxanium",sans-serif;font-weight:800;font-size:1.3rem}
+.jp-hint{font-weight:700;line-height:1.5;margin:8px 0 14px;color:var(--muted)}
+.jp-hint.ok{color:var(--good)} .jp-hint.bad{color:var(--bad)}
+.jp-start{width:100%;font-size:1.08rem;padding:14px 18px}
+.jp-pot-lab{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700;text-align:center}
+.jp-pot{font-family:"Oxanium",sans-serif;font-weight:800;font-size:2.1rem;color:var(--gold);text-align:center;line-height:1.1}
+.jp-status{text-align:center;font-family:"Oxanium",sans-serif;font-weight:800;font-size:1.18rem;min-height:1.9rem;margin:6px 0 4px}
+.jp-status.win{color:var(--good)} .jp-status.lose{color:var(--bad)}
+.jp-wheel-wrap{position:relative;width:250px;height:250px;margin:14px auto 6px}
+.jp-wheel{position:absolute;inset:0;border-radius:50%;border:8px solid var(--panel);
+  box-shadow:var(--shadow),inset 0 0 0 2px var(--line);background:var(--panel2);will-change:transform}
+.jp-hub{position:absolute;inset:24%;border-radius:50%;background:var(--panel);border:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;z-index:2}
+.jp-hub .lab{font-size:.66rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:800}
+.jp-hub .val{font-family:"Oxanium",sans-serif;font-weight:800;font-size:.98rem;line-height:1.15;overflow-wrap:anywhere}
+.jp-needle{position:absolute;left:50%;top:-6px;transform:translateX(-50%);z-index:3;width:0;height:0;
+  border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid var(--gold2);
+  filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+.jp-bar{display:flex;height:15px;border-radius:99px;overflow:hidden;border:1px solid var(--line);background:var(--panel2);margin:16px 0 14px}
+.jp-bar i{display:block;height:100%;transition:width .6s ease}
+.jp-parts{display:grid;gap:12px}
+.jp-part{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.jp-part.winner{outline:3px solid var(--gold2);background:color-mix(in srgb,var(--gold2) 14%,var(--panel2))}
+.jp-part-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.jp-dot{width:15px;height:15px;border-radius:50%;flex:none;border:2px solid rgba(0,0,0,.25)}
+.jp-part .nm{font-family:"Oxanium",sans-serif;font-weight:800;font-size:1.05rem}
+.jp-tag{border-radius:99px;padding:1px 8px;font-size:.7rem;font-weight:900;letter-spacing:.05em;
+  background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+.jp-tag.you{background:var(--gold2);color:#241503;border-color:var(--gold2)}
+.jp-part .sum{margin-left:auto;font-family:"Oxanium",sans-serif;font-weight:800;color:var(--gold)}
+.jp-part .chance{font-family:"Oxanium",sans-serif;font-weight:800;font-size:1.05rem}
+.jp-skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:9px;margin-top:10px}
+.jp-skin{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--rc);
+  border-radius:12px;padding:6px 7px 8px;text-align:center;min-width:0}
+.jp-skin svg{width:100%;height:auto;display:block}
+.jp-skin .nm{font-weight:700;font-size:.76rem;line-height:1.15;overflow-wrap:anywhere}
+.jp-skin .pr{font-family:"Oxanium",sans-serif;font-weight:800;color:var(--gold);font-size:.84rem}
+.jp-empty{text-align:center;color:var(--muted);padding:22px 14px;border:2px dashed var(--line);border-radius:16px;font-weight:700;line-height:1.55}
+@media (max-width:900px){ .jp-layout{grid-template-columns:1fr} }
+@media (prefers-reduced-motion: reduce){ .jp-bar i{transition:none} }
+
 /* ---------- generic ---------- */
 .btn{border:0;border-radius:12px;padding:11px 18px;font-weight:700;font-size:1rem;
   background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#241503;box-shadow:0 4px 0 #b45309;transition:transform .08s,box-shadow .08s}
@@ -433,6 +484,10 @@ textarea{width:100%;min-height:74px;resize:vertical;font-size:.82rem;word-break:
   .round-card .nm{font-size:.84rem}
   .round-card .meta{font-size:.74rem}
   .round-mid{font-size:.78rem}
+  .jp-wheel-wrap{width:212px;height:212px}
+  .jp-pot{font-size:1.7rem}
+  .jp-skins{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}
+  .jp-part .sum{margin-left:0}
 }
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
@@ -467,6 +522,7 @@ textarea{width:100%;min-height:74px;resize:vertical;font-size:.82rem;word-break:
       <button class="tab" data-tab="upgrader"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Upgrader</button>
       <button class="tab" data-tab="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h16l-1.5 12h-13z"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg>Sklep</button>
       <button class="tab" data-tab="battle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l11 11M19 4L8 15M4 15l5 5M20 15l-5 5"/></svg>Walki</button>
+      <button class="tab" data-tab="jackpot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>Jackpot</button>
       <button class="tab" data-tab="earn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4 0 1.3-1.3 2.3-3 2.3-1.4 0-2.6-.6-3.2-1.7"/></svg>Zarabiaj</button>
     </nav>
     <div class="active-effects" id="activeEffects" aria-live="polite"></div>
@@ -505,7 +561,7 @@ textarea{width:100%;min-height:74px;resize:vertical;font-size:.82rem;word-break:
   <section class="view" id="view-inventory">
     <div class="hero"><div>
       <h1>Twój ekwipunek</h1>
-      <p>Sprzedawaj skiny za monety albo dodawaj je do upgradera — możesz postawić naraz do 4 skinów. Ulubione zabezpiecz kłódką, żeby nie sprzedać ich przypadkiem.</p>
+      <p>Sprzedawaj skiny za monety, dodawaj je do upgradera (maks. 4 naraz) albo wpłacaj do Jackpota (maks. 6). Ulubione zabezpiecz kłódką, żeby nie sprzedać ich przypadkiem.</p>
     </div><span class="hidden-code" aria-hidden="true">TURBO-KOPALNIA</span></div>
     <div class="toolbar">
       <select id="invSort" aria-label="Sortowanie ekwipunku">
@@ -659,6 +715,44 @@ textarea{width:100%;min-height:74px;resize:vertical;font-size:.82rem;word-break:
     </div>
     <div class="battle-arena" id="battleArena"></div>
     <p class="battle-note">Wpisowe to koszt wybranych skrzynek. Jeśli wygrasz, zgarniesz wszystkie skiny — swoje i bota. Przy remisie odzyskasz własne skiny, a przy porażce bot zabiera cały łup.</p>
+  </section>
+
+  <!-- JACKPOT -->
+  <section class="view" id="view-jackpot">
+    <div class="hero"><div>
+      <h1>Jackpot</h1>
+      <p>Włóż do puli maksymalnie 6 skinów. Boty dołączą ze swoimi skinami, a potem koło wylosuje zwycięzcę — szansa każdego gracza zależy od wartości jego wpłaty. Zwycięzca zgarnia <b>wszystkie skiny z puli</b>.</p>
+    </div></div>
+    <div class="jp-tiers" id="jpTiers" role="group" aria-label="Wybierz pokój Jackpota"></div>
+    <div class="jp-layout">
+      <div class="panel">
+        <h2>Twoja wpłata</h2>
+        <p id="jpTierInfo"></p>
+        <div class="jp-slots" id="jpSlots"></div>
+        <div class="jp-total" id="jpDepositTotal"></div>
+        <div class="jp-hint" id="jpDepositHint" aria-live="polite"></div>
+        <div class="row" style="margin:0 0 12px">
+          <button class="btn ghost small" id="jpPickBtn">Wybierz skiny</button>
+          <button class="btn ghost small" id="jpAutoBtn">Dobierz automatycznie</button>
+          <button class="btn ghost small" id="jpClearBtn">Wyczyść</button>
+        </div>
+        <button class="btn jp-start" id="jpStartBtn">Wejdź do puli</button>
+        <p style="margin:12px 0 0">Po wejściu do puli skiny znikają z ekwipunku. Jeśli koło zatrzyma się na Twoim kolorze, wracają do Ciebie razem ze skinami botów. Jeśli wygra bot — zabiera całą pulę.</p>
+      </div>
+      <div class="panel">
+        <div class="jp-pot-lab">Pula Jackpota</div>
+        <div class="jp-pot" id="jpPot">0 monet</div>
+        <div class="jp-status" id="jpStatus" aria-live="polite"></div>
+        <div class="jp-wheel-wrap">
+          <div class="jp-wheel" id="jpWheel"></div>
+          <div class="jp-hub"><div class="lab" id="jpHubLab">Pula</div><div class="val" id="jpHubVal">—</div></div>
+          <div class="jp-needle" aria-hidden="true"></div>
+        </div>
+        <div class="jp-bar" id="jpBar" aria-hidden="true"></div>
+        <div class="jp-parts" id="jpParticipants"></div>
+      </div>
+    </div>
+    <div id="jpHistory"></div>
   </section>
 
   <!-- ZARABIAJ -->
@@ -868,11 +962,12 @@ function freshState(){
   return { coins:1500, inventory:[], level:1, xp:0,
     clickPower:3, clickBuys:0, autoRate:0, autoBuys:0,
     bonusReadyAt:0, achievements:{}, usedCodes:{}, shopBought:{}, infiniteCoins:false,
-    discovered:{}, upHistory:[], autoSell:{enabled:false, limit:1000},
+    discovered:{}, upHistory:[], jpHistory:[], autoSell:{enabled:false, limit:1000},
     effects:{saleUntil:0, clickUntil:0, luckUntil:0, mineUntil:0},
     stats:{opened:0, spent:0, wonValue:0, sold:0, upgradesWon:0, upgradesLost:0,
            clicks:0, bestName:"—", bestValue:0, mythics:0, legendaries:0,
            battles:0, battlesWon:0, battlesLost:0, shopBuys:0,
+           jackpots:0, jackpotsWon:0, jackpotsLost:0, jackpotWagered:0, jackpotBiggestPot:0,
            upgradesWon4:0, bestUpgradeMult:0, golden:0, autoSold:0, autoSoldValue:0} };
 }
 function normalizeState(raw){
@@ -890,6 +985,7 @@ function normalizeState(raw){
     if(it && it.caseId) out.discovered[it.caseId+":"+it.idx]=true;
   });
   out.upHistory=Array.isArray(out.upHistory) ? out.upHistory.slice(0,8) : [];
+  out.jpHistory=Array.isArray(out.jpHistory) ? out.jpHistory.slice(0,8) : [];
   out.autoSell=Object.assign({enabled:false,limit:1000}, (raw && raw.autoSell) || {});
   out.autoSell.enabled=!!out.autoSell.enabled;
   out.autoSell.limit=Math.max(0, Math.floor(+out.autoSell.limit) || 0);
@@ -1095,6 +1191,8 @@ var ACHIEVEMENTS = [
  {id:"inv100k",t:"Skarbiec", d:"Ekwipunek wart 100 000 monet", rw:10000, test:function(){return invValue()>=100000;}},
  {id:"upwin",  t:"Ryzykant", d:"Wygraj w upgraderze", rw:400, test:function(){return S.stats.upgradesWon>=1;}},
  {id:"battle", t:"Pogromca botów", d:"Wygraj walkę na skrzynki z botem", rw:600, test:function(){return S.stats.battlesWon>=1;}},
+ {id:"jackpot",t:"Król Jackpota", d:"Wygraj Jackpota i zgarnij całą pulę skinów", rw:1000, test:function(){return (S.stats.jackpotsWon||0)>=1;}},
+ {id:"jackpotbig",t:"Wielka pula", d:"Wygraj Jackpota z pulą wartą co najmniej 75 000 monet", rw:5000, test:function(){return (S.stats.jackpotBiggestPot||0)>=75000;}},
  {id:"shop",   t:"Łowca okazji", d:"Kup skin w rotującym sklepie", rw:300, test:function(){return S.stats.shopBuys>=1;}},
  {id:"clicks", t:"Szybkie palce", d:"Kliknij monetę 100 razy", rw:300, test:function(){return S.stats.clicks>=100;}},
  {id:"rich",   t:"Magnat", d:"Miej 20 000 monet na koncie", rw:2000, test:function(){return S.infiniteCoins || S.coins>=20000;}},
@@ -1137,6 +1235,7 @@ function afterChange(pop){
   if($("view-upgrader").classList.contains("active")) renderUpgrader();
   if($("view-shop") && $("view-shop").classList.contains("active") && typeof renderShop==="function") renderShop();
   if($("view-battle") && $("view-battle").classList.contains("active") && typeof renderBattle==="function") renderBattle();
+  if($("view-jackpot") && $("view-jackpot").classList.contains("active") && typeof renderJackpot==="function") renderJackpot();
   if($("view-index") && $("view-index").classList.contains("active") && typeof renderIndex==="function") renderIndex();
   if(typeof renderCollection==="function") renderCollection();
 }
@@ -2070,6 +2169,505 @@ function initBattleControls(){
   });
 }
 
+/* ================= JACKPOT Z BOTAMI ================= */
+var JP_MAX=6;
+var JP_TIERS=[
+ {id:"low", name:"Niski Jackpot", min:10, max:10000,
+  desc:"Na rozgrzewkę. Boty wpłacają podobnie do Ciebie, więc nawet mała wpłata ma szansę zgarnąć całą pulę."},
+ {id:"mid", name:"Średni Jackpot", min:10000, max:75000,
+  desc:"Dla graczy z grubszym ekwipunkiem. Pula potrafi urosnąć do kilkuset tysięcy monet."},
+ {id:"high", name:"Wysoki Jackpot", min:75000, max:200000,
+  desc:"Stawka tylko dla rekinów. Jedna wygrana może dać skiny warte ponad milion monet."}
+];
+var JP_BOT_NAMES=["WojtekFPS","xX_Headshot_Xx","MartaGra","TomekNoScope","PikselowyPiotr",
+  "KasiaKlika","DragonSlayerPL","BolekBłysk","SzybkiSzymon","LuckyLena","ClankerJunior","Noobek_PL"];
+var JP_COLORS=["#38bdf8","#c084fc","#4ade80","#fb7185","#2dd4bf","#f97316"];
+var jpTierId="low", jpUids=[], jpBusy=false, currentJackpot=null;
+function jpTier(){
+  for(var i=0;i<JP_TIERS.length;i++) if(JP_TIERS[i].id===jpTierId) return JP_TIERS[i];
+  return JP_TIERS[0];
+}
+function jpItems(){
+  return jpUids.map(function(uid){
+    return S.inventory.find(function(it){ return it.uid===uid; });
+  }).filter(function(it){ return !!it; });
+}
+function jpTotal(){ return jpItems().reduce(function(a,it){ return a+it.value; },0); }
+function pruneJp(){
+  jpUids=jpUids.filter(function(uid){
+    var it=S.inventory.find(function(x){ return x.uid===uid; });
+    return !!it && !it.locked;
+  }).slice(0,JP_MAX);
+}
+function jpValidation(){
+  var t=jpTier(), total=jpTotal(), count=jpItems().length;
+  if(!count) return {ok:false,kind:"",msg:"Wybierz od 1 do 6 skinów o łącznej wartości od "
+    +n(t.min)+" do "+n(t.max)+" monet."};
+  if(total<t.min) return {ok:false,kind:"bad",msg:"Za mało o "+n(t.min-total)
+    +" monet — w tym pokoju wpłata musi być warta co najmniej "+n(t.min)+" monet."};
+  if(total>t.max) return {ok:false,kind:"bad",msg:"Za dużo o "+n(total-t.max)
+    +" monet — w tym pokoju wpłata może być warta najwyżej "+n(t.max)+" monet. Usuń coś albo wybierz wyższy pokój."};
+  return {ok:true,kind:"ok",msg:"Wpłata mieści się w przedziale pokoju. Boty zwykle wpłacają podobną kwotę — "
+    +"Twoja szansa będzie zależeć od wartości całej puli."};
+}
+function fmtChancePct(x){
+  if(x<0.005) return "<0,01%";
+  if(x<0.1) return (Math.round(x*100)/100).toString().replace(".",",")+"%";
+  return fmtPct(x);
+}
+function jpPotValue(){
+  if(!currentJackpot) return jpTotal();
+  return currentJackpot.participants.reduce(function(a,p){ return a+p.total; },0);
+}
+function jpWheelBackground(){
+  if(!currentJackpot || !currentJackpot.participants.length) return "var(--panel2)";
+  var pot=jpPotValue(), start=0, parts=[];
+  currentJackpot.participants.forEach(function(p){
+    var end=start+(pot ? p.total/pot*360 : 0);
+    parts.push(p.color+" "+start+"deg "+end+"deg");
+    start=end;
+  });
+  return "conic-gradient("+parts.join(",")+")";
+}
+function jpParticipantHTML(p,pot,isWinner){
+  var chance=pot ? p.total/pot*100 : 0;
+  return '<div class="jp-part'+(isWinner?" winner":"")+'">'
+    + '<div class="jp-part-head"><span class="jp-dot" style="background:'+p.color+'"></span>'
+    + '<span class="nm">'+esc(p.name)+'</span>'
+    + (p.isPlayer ? '<span class="jp-tag you">TY</span>' : '<span class="jp-tag">BOT</span>')
+    + (isWinner ? '<span class="jp-tag you">ZWYCIĘZCA</span>' : '')
+    + '<span class="sum">'+n(p.total)+' monet</span>'
+    + '<span class="chance">'+fmtChancePct(chance)+'</span></div>'
+    + '<div class="jp-skins">'+p.items.map(function(it){
+        return '<div class="jp-skin" style="--rc:'+RARITIES[it.rarity].color+'">'
+          + weaponSVG(it,it.patternNo)
+          + '<div class="nm">'+esc(it.name)+'</div>'
+          + '<div class="pr">'+n(it.value)+'</div></div>';
+      }).join("")+'</div></div>';
+}
+function renderJackpot(){
+  var tiersBox=$("jpTiers"); if(!tiersBox) return;
+  pruneJp();
+  var t=jpTier(), items=jpItems(), total=jpTotal(), valid=jpValidation();
+  tiersBox.innerHTML=JP_TIERS.map(function(x){
+    return '<button class="jp-tier'+(x.id===jpTierId?" on":"")+'" data-jp-tier="'+x.id+'"'
+      + (jpBusy?" disabled":"")+' aria-pressed="'+(x.id===jpTierId?"true":"false")+'">'
+      + '<div class="t">'+esc(x.name)+'</div>'
+      + '<div class="range">'+n(x.min)+" – "+n(x.max)+'</div>'
+      + '<div class="d">monet wpłaty (maks. 6 skinów) · pula nawet do '+n(x.max*6)+' monet<br>'+esc(x.desc)+'</div></button>';
+  }).join("");
+  tiersBox.querySelectorAll("[data-jp-tier]").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(jpBusy) return;
+      jpTierId=b.getAttribute("data-jp-tier");
+      if(currentJackpot && currentJackpot.phase==="done") currentJackpot=null;
+      beep(880,0.07,"sine",0.04);
+      renderJackpot();
+    });
+  });
+  $("jpTierInfo").innerHTML="Pokój: <b>"+esc(t.name)+"</b> · wpłata od <b>"+n(t.min)+"</b> do <b>"
+    +n(t.max)+"</b> monet, maksymalnie 6 skinów. Do puli dołączy od 3 do 5 botów.";
+  var cells=items.map(function(it){
+    return '<span class="stake-mini" style="--rc:'+RARITIES[it.rarity].color+'">'
+      + weaponSVG(it,it.patternNo)
+      + '<button type="button" class="stake-remove" data-remove-jp="'+it.uid+'"'
+      + (jpBusy?" disabled":"")+' aria-label="Usuń '+esc(it.name)+' z wpłaty" title="Usuń z wpłaty">×</button>'
+      + '<span class="nm">'+esc(it.name)+'</span>'
+      + '<span class="pr">'+n(it.value)+' monet</span></span>';
+  }).join("");
+  for(var i=items.length;i<JP_MAX;i++){
+    cells+='<span class="stake-mini empty-cell"><span class="plus">＋</span><span class="hint">wolne miejsce</span></span>';
+  }
+  $("jpSlots").innerHTML=cells;
+  $("jpSlots").querySelectorAll("[data-remove-jp]").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(jpBusy) return;
+      var uid=+b.getAttribute("data-remove-jp");
+      jpUids=jpUids.filter(function(x){ return x!==uid; });
+      if(currentJackpot && currentJackpot.phase==="done") currentJackpot=null;
+      renderJackpot();
+    });
+  });
+  $("jpDepositTotal").textContent="Twoja wpłata: "+n(total)+" monet ("+items.length+"/"+JP_MAX+" skinów)";
+  var hint=$("jpDepositHint");
+  hint.textContent=jpBusy ? "Pula jest już w grze — poczekaj na wynik losowania." : valid.msg;
+  hint.className="jp-hint "+(jpBusy?"":valid.kind);
+  $("jpPickBtn").disabled=jpBusy;
+  $("jpAutoBtn").disabled=jpBusy;
+  $("jpClearBtn").disabled=jpBusy || items.length===0;
+  var startBtn=$("jpStartBtn");
+  if(jpBusy){
+    startBtn.disabled=true;
+    startBtn.textContent=currentJackpot && currentJackpot.phase==="spinning"
+      ? "Koło się kręci…" : "Boty dołączają do puli…";
+  }else if(currentJackpot && currentJackpot.phase==="done" && items.length===0){
+    startBtn.disabled=true;
+    startBtn.textContent="Wybierz skiny do kolejnej puli";
+  }else{
+    startBtn.disabled=!valid.ok;
+    startBtn.textContent=valid.ok ? "Wejdź do puli · "+n(total)+" monet" : "Wejdź do puli";
+  }
+  var pot=jpPotValue();
+  $("jpPot").textContent=n(pot)+" monet";
+  var status=$("jpStatus"), statusClass="";
+  if(!currentJackpot){
+    status.textContent=items.length
+      ? "Gotowy? Wejdź do puli, a boty dołączą po Tobie."
+      : "Wybierz skiny, a boty dołączą do puli po Tobie.";
+    $("jpBar").innerHTML="";
+    $("jpParticipants").innerHTML='<div class="jp-empty">Pula jest pusta. Twoja wpłata pojawi się tutaj jako pierwszy kolor na kole, '
+      +'a potem boty dorzucą swoje skiny. Im większa część puli należy do Ciebie, tym większa Twoja szansa.</div>';
+    var wheel=$("jpWheel");
+    wheel.style.transition="none";
+    wheel.style.transform="rotate(0deg)";
+    wheel.style.background="var(--panel2)";
+    $("jpHubLab").textContent="Twoja wpłata";
+    $("jpHubVal").textContent=items.length ? n(total)+" monet" : "—";
+  }else{
+    var g=currentJackpot;
+    if(g.phase==="joining") status.textContent="Boty dołączają do puli… ("+(g.participants.length-1)+" z "+g.botsTotal+")";
+    else if(g.phase==="countdown") status.textContent=g.countdownText || "Wszyscy w puli!";
+    else if(g.phase==="spinning") status.textContent="Koło się kręci… kto zgarnie całą pulę?";
+    else if(g.phase==="done"){
+      status.textContent=g.resultText;
+      statusClass=g.winnerIndex===0 ? "win" : "lose";
+    }
+    $("jpWheel").style.background=jpWheelBackground();
+    if(g.phase==="done" && g.winnerIndex!==null){
+      $("jpHubLab").textContent="Zwycięzca";
+      $("jpHubVal").textContent=g.participants[g.winnerIndex].name;
+    }else{
+      $("jpHubLab").textContent="Pula";
+      $("jpHubVal").textContent=n(pot)+" monet";
+    }
+    $("jpBar").innerHTML=g.participants.map(function(p){
+      return '<i style="width:'+(pot ? p.total/pot*100 : 0)+'%;background:'+p.color+'"></i>';
+    }).join("");
+    $("jpParticipants").innerHTML=g.participants.map(function(p,idx){
+      return jpParticipantHTML(p,pot,g.phase==="done" && g.winnerIndex===idx);
+    }).join("");
+  }
+  status.className="jp-status "+statusClass;
+  var hist=S.jpHistory||[];
+  $("jpHistory").innerHTML=!hist.length ? ""
+    : '<div class="panel up-history"><h2>Ostatnie Jackpoty</h2>'
+      + hist.map(function(h){
+          return '<div class="hist-row"><span class="res '+(h.win?"win":"lose")+'">'
+            + (h.win?"✓ WYGRANA":"✗ PRZEGRANA")+'</span>'
+            + '<span>'+esc(h.tier)+' · wpłata '+n(h.deposit)+' → pula '+n(h.pot)+' monet'
+            + (h.win?"":' · wygrał '+esc(h.winner))+'</span>'
+            + '<span class="hist-chance">szansa '+fmtChancePct(h.chance)+'</span></div>';
+        }).join("")+'</div>';
+}
+function openJackpotPicker(){
+  if(jpBusy) return;
+  if(S.inventory.length===0){ toast("Ekwipunek jest pusty — najpierw otwórz skrzynkę!"); showTab("cases"); return; }
+  pruneJp();
+  var selected=jpUids.slice(), t=jpTier();
+  $("modalBox").innerHTML='<h2>Wybierz skiny do puli Jackpota</h2>'
+    + '<p class="sub">Zaznacz od 1 do 6 skinów. Łączna wartość wpłaty w pokoju <b>'+esc(t.name)
+    + '</b> musi wynosić od '+n(t.min)+' do '+n(t.max)+' monet. Zablokowanych skinów nie da się wpłacić.</p>'
+    + '<div class="pick-list" id="jpPickList"></div>'
+    + '<div class="modal-actions"><button class="btn ghost" id="jpPickCancel">Anuluj</button>'
+    + '<button class="btn" id="jpPickConfirm"></button></div>';
+  $("overlay").classList.add("open");
+  $("jpPickCancel").addEventListener("click",closeModal);
+  function selectedTotal(){
+    return selected.reduce(function(a,uid){
+      var it=S.inventory.find(function(x){ return x.uid===uid; });
+      return a+(it?it.value:0);
+    },0);
+  }
+  function draw(){
+    $("jpPickList").innerHTML=S.inventory.slice().sort(function(a,b){ return b.value-a.value; }).map(function(it){
+      var on=selected.indexOf(it.uid)!==-1;
+      return '<button class="pick-row'+(on?" selected":"")+'" data-pick-jp="'+it.uid+'" '
+        + 'style="--rc:'+RARITIES[it.rarity].color+'"'+(it.locked?" disabled":"")
+        + ' aria-pressed="'+(on?"true":"false")+'">'
+        + '<span class="pick-check">'+(on?"✓":"")+'</span>'
+        + '<span class="thumb">'+weaponSVG(it,it.patternNo)+'</span>'
+        + '<span><span class="nm">'+esc(it.name)+'</span><br><span class="meta">'
+        + RARITIES[it.rarity].name+' · '+esc(it.conditionName)+(it.licznik?' · LICZNIK':'')
+        + (it.locked?' · ZABLOKOWANY':'')+'</span></span>'
+        + '<span class="pr">'+n(it.value)+'</span></button>';
+    }).join("");
+    var sum=selectedTotal();
+    $("jpPickConfirm").textContent=!selected.length ? "Wyczyść wpłatę"
+      : "Wpłać "+selected.length+" "+skinsWord(selected.length)+" · suma "+n(sum)+" monet"
+        + (sum<t.min ? " (za mało o "+n(t.min-sum)+")" : sum>t.max ? " (za dużo o "+n(sum-t.max)+")" : " ✓");
+    document.querySelectorAll("[data-pick-jp]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var uid=+b.getAttribute("data-pick-jp");
+        var at=selected.indexOf(uid);
+        if(at!==-1) selected.splice(at,1);
+        else if(selected.length>=JP_MAX){
+          toast("Do puli Jackpota zmieści się maksymalnie 6 skinów!");
+          sndLose(); return;
+        }else selected.push(uid);
+        beep(880,0.07,"sine",0.04);
+        draw();
+      });
+    });
+  }
+  draw();
+  $("jpPickConfirm").addEventListener("click",function(){
+    jpUids=selected.slice(0,JP_MAX);
+    if(currentJackpot && currentJackpot.phase==="done") currentJackpot=null;
+    closeModal(); renderJackpot();
+    if(jpUids.length) toast("Wpłata ustawiona: "+jpUids.length+" "+skinsWord(jpUids.length)
+      +" o łącznej wartości "+n(jpTotal())+" monet.");
+  });
+}
+function autoPickJackpot(){
+  if(jpBusy) return;
+  var t=jpTier();
+  var pool=S.inventory.filter(function(it){ return !it.locked; });
+  if(!pool.length){ toast("Brak odblokowanych skinów w ekwipunku."); sndLose(); return; }
+  var target=Math.sqrt(t.min*t.max), best=null, bestScore=Infinity;
+  function consider(list){
+    if(!list.length || list.length>JP_MAX) return;
+    var sum=list.reduce(function(a,it){ return a+it.value; },0);
+    if(sum<t.min || sum>t.max) return;
+    var score=Math.abs(Math.log(sum/target));
+    if(score<bestScore){ bestScore=score; best=list.slice(); }
+  }
+  [pool.slice().sort(function(a,b){ return b.value-a.value; }),
+   pool.slice().sort(function(a,b){ return a.value-b.value; })].forEach(function(sorted){
+    var picked=[], sum=0;
+    sorted.forEach(function(it){
+      if(picked.length<JP_MAX && sum+it.value<=t.max && sum<t.min){ picked.push(it); sum+=it.value; }
+    });
+    consider(picked);
+  });
+  pool.forEach(function(it){ consider([it]); });
+  for(var attempt=0;attempt<500;attempt++){
+    var shuffled=pool.slice();
+    for(var i=shuffled.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1)), tmp=shuffled[i];
+      shuffled[i]=shuffled[j]; shuffled[j]=tmp;
+    }
+    consider(shuffled.slice(0,1+Math.floor(Math.random()*JP_MAX)));
+  }
+  if(!best){
+    toast("Nie udało się dobrać skinów do przedziału "+n(t.min)+" – "+n(t.max)
+      +" monet. Wybierz skiny ręcznie albo zmień pokój.");
+    sndLose(); return;
+  }
+  jpUids=best.map(function(it){ return it.uid; });
+  if(currentJackpot && currentJackpot.phase==="done") currentJackpot=null;
+  renderJackpot();
+  beep(1047,0.12,"triangle",0.05);
+  toast("Dobrano "+best.length+" "+skinsWord(best.length)+" o wartości "+n(jpTotal())+" monet.");
+}
+function composeBotItems(target,tier){
+  var best=null, bestScore=Infinity;
+  for(var attempt=0;attempt<60;attempt++){
+    var count=target<300 ? 1+Math.floor(Math.random()*4) : 2+Math.floor(Math.random()*5);
+    if(target>2000 && Math.random()<0.12) count=1;
+    var remaining=target, items=[];
+    for(var i=0;i<count;i++){
+      var slotsLeft=count-i;
+      var desired=(i===count-1) ? remaining : (remaining/slotsLeft)*rand(0.55,1.45);
+      desired=Math.max(desired,5);
+      var candidates=CATALOG.filter(function(it){
+        return it.value<=tier.max && (target<60 || it.value>=5);
+      }).sort(function(a,b){
+        return Math.abs(Math.log(a.value/desired))-Math.abs(Math.log(b.value/desired));
+      }).slice(0,6);
+      if(!candidates.length) break;
+      var base=candidates[Math.floor(Math.random()*candidates.length)];
+      var item=makeItem(caseById(base.caseId),base);
+      items.push(item);
+      remaining-=item.value;
+      if(remaining<Math.max(5,tier.min*0.15) && i<count-1) break;
+    }
+    var sum=items.reduce(function(a,it){ return a+it.value; },0);
+    if(items.length && sum>=tier.min && sum<=tier.max){
+      var score=Math.abs(Math.log(sum/target));
+      if(score<bestScore){ bestScore=score; best=items; }
+      if(score<0.06) break;
+    }
+  }
+  if(best) return best;
+  var fallback=CATALOG.filter(function(it){ return it.value>=tier.min && it.value<=tier.max; })
+    .sort(function(a,b){ return Math.abs(a.value-target)-Math.abs(b.value-target); })[0]
+    || CATALOG[CATALOG.length-1];
+  for(var k=0;k<40;k++){
+    var single=makeItem(caseById(fallback.caseId),fallback);
+    if(single.value>=tier.min && single.value<=tier.max) return [single];
+  }
+  return [makeItem(caseById(fallback.caseId),fallback)];
+}
+function botDepositTarget(playerTotal,tier){
+  var r=Math.random(), mult;
+  if(r<0.18) mult=rand(1.7,2.6);
+  else if(r>0.90) mult=rand(0.3,0.55);
+  else mult=rand(0.6,1.6);
+  var target=playerTotal*mult;
+  target=Math.max(target,tier.min*1.15);
+  target=Math.min(target,tier.max*0.92);
+  return Math.round(target);
+}
+function startJackpot(){
+  if(jpBusy) return;
+  var valid=jpValidation();
+  if(!valid.ok){ toast(valid.msg); sndLose(); return; }
+  var t=jpTier(), depositItems=jpItems(), deposit=jpTotal();
+  var depositUids={};
+  depositItems.forEach(function(it){ depositUids[it.uid]=true; });
+  S.inventory=S.inventory.filter(function(it){ return !depositUids[it.uid]; });
+  stakeUids=stakeUids.filter(function(uid){ return !depositUids[uid]; });
+  jpUids=[];
+  jpBusy=true;
+  S.stats.jackpots=(S.stats.jackpots||0)+1;
+  S.stats.jackpotWagered=(S.stats.jackpotWagered||0)+deposit;
+  var names=JP_BOT_NAMES.slice();
+  for(var i=names.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1)), tmp=names[i];
+    names[i]=names[j]; names[j]=tmp;
+  }
+  var botsTotal=3+Math.floor(Math.random()*3);
+  var bots=[];
+  for(var b=0;b<botsTotal;b++){
+    bots.push({name:names[b],color:JP_COLORS[b%JP_COLORS.length],
+               target:botDepositTarget(deposit,t)});
+  }
+  currentJackpot={
+    tierId:t.id, tierName:t.name, deposit:deposit, phase:"joining",
+    participants:[{name:"g4m3r",isPlayer:true,color:"#f59e0b",items:depositItems,total:deposit}],
+    bots:bots, botsTotal:botsTotal, winnerIndex:null, resultText:"", countdownText:""
+  };
+  renderHUD(true); renderJackpot();
+  if(typeof scheduleCloudSave==="function") scheduleCloudSave(1200);
+  toast("Jesteś w puli! Boty dołączają ze swoimi skinami…");
+  sndCoin();
+  joinNextBot(0);
+}
+function joinNextBot(index){
+  var g=currentJackpot;
+  if(!g) return;
+  if(index>=g.bots.length){
+    g.phase="countdown";
+    var steps=["Wszyscy w puli! Losowanie za 3…","Losowanie za 2…","Losowanie za 1…"];
+    var step=0;
+    g.countdownText=steps[0];
+    renderJackpot();
+    beep(660,0.14,"triangle",0.06);
+    var timer=setInterval(function(){
+      if(currentJackpot!==g){ clearInterval(timer); return; }
+      step++;
+      if(step>=steps.length){
+        clearInterval(timer);
+        spinJackpot();
+        return;
+      }
+      g.countdownText=steps[step];
+      beep(660+step*110,0.14,"triangle",0.06);
+      renderJackpot();
+    },700);
+    return;
+  }
+  setTimeout(function(){
+    if(currentJackpot!==g) return;
+    var bot=g.bots[index];
+    var items=composeBotItems(bot.target,jpTier());
+    var total=items.reduce(function(a,it){ return a+it.value; },0);
+    g.participants.push({name:bot.name,isPlayer:false,color:bot.color,items:items,total:total});
+    beep(520+index*90,0.13,"triangle",0.055);
+    toast(bot.name+" dołącza do puli: "+items.length+" "+skinsWord(items.length)
+      +" za "+n(total)+" monet.");
+    renderJackpot();
+    joinNextBot(index+1);
+  },rand(800,1250));
+}
+function spinJackpot(){
+  var g=currentJackpot;
+  if(!g) return;
+  var pot=jpPotValue();
+  var roll=Math.random()*pot, winnerIndex=g.participants.length-1, acc=0;
+  for(var i=0;i<g.participants.length;i++){
+    acc+=g.participants[i].total;
+    if(roll<acc){ winnerIndex=i; break; }
+  }
+  g.winnerIndex=winnerIndex;
+  g.phase="spinning";
+  renderJackpot();
+  var start=0, segStart=0, segEnd=360;
+  g.participants.forEach(function(p,idx){
+    var end=start+(pot ? p.total/pot*360 : 0);
+    if(idx===winnerIndex){ segStart=start; segEnd=end; }
+    start=end;
+  });
+  var margin=Math.min(4,(segEnd-segStart)*0.18);
+  var point=rand(segStart+margin,segEnd-margin);
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var spins=reduced ? 1 : 7;
+  var duration=reduced ? 900 : 5500;
+  var wheel=$("jpWheel");
+  wheel.style.transition="none";
+  wheel.style.transform="rotate(0deg)";
+  void wheel.offsetWidth;
+  wheel.style.transition="transform "+duration+"ms cubic-bezier(.22,1,.36,1)";
+  wheel.style.transform="rotate("+(360*spins-point)+"deg)";
+  var ticks=setInterval(function(){ sndTick(); },115);
+  setTimeout(function(){
+    clearInterval(ticks);
+    if(currentJackpot===g) finishJackpot();
+  },duration+180);
+}
+function finishJackpot(){
+  var g=currentJackpot;
+  if(!g || g.phase==="done") return;
+  g.phase="done";
+  jpBusy=false;
+  var pot=jpPotValue();
+  var winner=g.participants[g.winnerIndex];
+  var playerWon=g.winnerIndex===0;
+  var chance=pot ? g.deposit/pot*100 : 0;
+  gainXP(Math.min(300,Math.max(15,Math.round(g.deposit/200))));
+  if(playerWon){
+    S.stats.jackpotsWon=(S.stats.jackpotsWon||0)+1;
+    S.stats.jackpotBiggestPot=Math.max(S.stats.jackpotBiggestPot||0,pot);
+    var autoCount=0, autoValue=0, botValue=0;
+    g.participants.forEach(function(p,idx){
+      p.items.forEach(function(it){
+        if(idx===0){ S.inventory.push(it); return; }
+        botValue+=it.value;
+        grantItem(it);
+        if(it.autoSold){ autoCount++; autoValue+=it.autoSellValue||0; }
+      });
+    });
+    S.stats.wonValue+=botValue;
+    g.resultText="WYGRANA! Koło zatrzymało się na Twoim kolorze — zgarniesz całą pulę wartą "
+      +n(pot)+" monet przy szansie "+fmtChancePct(chance)+"!"
+      + (autoCount ? " Duplikaty ("+autoCount+") sprzedane automatycznie za "+n(autoValue)+" monet." : "");
+    sndWin(pot>=75000);
+    confetti(["#f59e0b","#4ade80","#38bdf8","#c084fc","#fb4d7d"]);
+    toast("Wygrałeś Jackpota! Cała pula trafia do Twojego ekwipunku.");
+  }else{
+    S.stats.jackpotsLost=(S.stats.jackpotsLost||0)+1;
+    g.resultText="Wygrał "+winner.name+" (szansa "+fmtChancePct(winner.total/pot*100)
+      +") i zabiera całą pulę wartą "+n(pot)+" monet. Twoja szansa wynosiła "+fmtChancePct(chance)+".";
+    sndLose();
+    toast(winner.name+" zgarnia całą pulę Jackpota.");
+  }
+  if(!Array.isArray(S.jpHistory)) S.jpHistory=[];
+  S.jpHistory.unshift({tier:g.tierName,deposit:g.deposit,pot:pot,chance:chance,
+                       win:playerWon,winner:winner.name});
+  S.jpHistory=S.jpHistory.slice(0,8);
+  afterChange(true);
+  renderJackpot();
+}
+$("jpPickBtn").addEventListener("click",openJackpotPicker);
+$("jpAutoBtn").addEventListener("click",autoPickJackpot);
+$("jpClearBtn").addEventListener("click",function(){
+  if(jpBusy) return;
+  jpUids=[];
+  if(currentJackpot && currentJackpot.phase==="done") currentJackpot=null;
+  renderJackpot();
+});
+$("jpStartBtn").addEventListener("click",startJackpot);
+
 /* ================= INDEKS SKINÓW / AUTO-SPRZEDAŻ ================= */
 function renderAutoSell(){
   var cfg=S.autoSell || {enabled:false,limit:1000};
@@ -2247,6 +2845,8 @@ function renderEarn(){
     [n(st.wonValue),"wartość wygranych"],[n(st.sold),"zarobionych ze sprzedaży"],
     [st.upgradesWon+" / "+st.upgradesLost,"upgrader: wygrane / przegrane"],
     [st.battlesWon+" / "+st.battlesLost,"walki z botem: wygrane / przegrane"],
+    [(st.jackpotsWon||0)+" / "+(st.jackpotsLost||0),"jackpot: wygrane / przegrane"],
+    [n(st.jackpotBiggestPot||0),"największa wygrana pula Jackpota"],
     [n(st.shopBuys),"zakupów w sklepie"],
     [n(st.golden||0),"złapanych złotych monet"],
     [Object.keys(S.discovered||{}).length+"/"+CATALOG.length,"odkrytych skinów"],
@@ -2577,8 +3177,9 @@ async function saveCloudNow(manual){
 }
 async function loadCloudSave(manual){
   if(!cloud.user || !cloud.db) return false;
-  if(spinning || upgrading || (typeof battling!=="undefined" && battling)){
-    setCloudStatus("Poczekaj na zakończenie losowania, upgradera albo walki, a potem wczytaj zapis z chmury.","err");
+  if(spinning || upgrading || (typeof battling!=="undefined" && battling)
+     || (typeof jpBusy!=="undefined" && jpBusy)){
+    setCloudStatus("Poczekaj na zakończenie losowania, upgradera, walki albo Jackpota, a potem wczytaj zapis z chmury.","err");
     return false;
   }
   try{
@@ -2593,7 +3194,7 @@ async function loadCloudSave(manual){
     cloud.suppressSave=true;
     S=normalizeState(data.S);
     uidSeq=data.uidSeq || (S.inventory.reduce(function(m,it){return Math.max(m,it.uid||0);},0)+1);
-    stakeUids=[]; targetRef=null;
+    stakeUids=[]; targetRef=null; jpUids=[]; currentJackpot=null;
     afterChange(true);
     cloud.suppressSave=false;
     renderCodeStatus();
@@ -2660,10 +3261,11 @@ $("exportBtn").addEventListener("click",function(){
 $("importBtn").addEventListener("click",function(){
   try{
     var data=JSON.parse(decodeURIComponent(escape(atob($("saveBox").value.trim()))));
-    if(spinning || upgrading || (typeof battling!=="undefined" && battling)) throw new Error("busy");
+    if(spinning || upgrading || (typeof battling!=="undefined" && battling)
+       || (typeof jpBusy!=="undefined" && jpBusy)) throw new Error("busy");
     if(!data || !data.S || typeof data.S.coins!=="number" || !Array.isArray(data.S.inventory)) throw new Error("bad");
     S=normalizeState(data.S); uidSeq=data.uidSeq|| (S.inventory.reduce(function(m,it){return Math.max(m,it.uid||0);},0)+1);
-    stakeUids=[]; targetRef=null;
+    stakeUids=[]; targetRef=null; jpUids=[]; currentJackpot=null;
     toast("Zapis wczytany. Witaj z powrotem!");
     sndWin(false); afterChange(true); renderCodeStatus();
   }catch(e){ toast("Ten kod zapisu jest nieprawidłowy."); sndLose(); }
@@ -2671,7 +3273,8 @@ $("importBtn").addEventListener("click",function(){
 $("downloadBtn").addEventListener("click",function(){
   var clone=document.documentElement.cloneNode(true);
   var clean=function(sel){ var el=clone.querySelector(sel); if(el) el.innerHTML=""; };
-  ["#caseGrid","#invArea","#statsGrid","#achList","#toasts","#confetti","#modalBox","#shopGrid","#battleArena","#activeEffects","#upHistory","#upResult","#indexGrid","#indexSummary","#autoSellSummary","#autoSellStats"].forEach(clean);
+  ["#caseGrid","#invArea","#statsGrid","#achList","#toasts","#confetti","#modalBox","#shopGrid","#battleArena","#activeEffects","#upHistory","#upResult","#indexGrid","#indexSummary","#autoSellSummary","#autoSellStats","#jpTiers","#jpSlots","#jpParticipants","#jpBar","#jpHistory"].forEach(clean);
+  var jw=clone.querySelector("#jpWheel"); if(jw) jw.removeAttribute("style");
   clone.querySelectorAll("input,textarea").forEach(function(el){ el.value=""; el.removeAttribute("value"); });
   var ov=clone.querySelector("#overlay"); if(ov) ov.classList.remove("open");
   var gc=clone.querySelector("#goldenCoin"); if(gc){ gc.hidden=true; gc.removeAttribute("style"); }
@@ -2687,15 +3290,16 @@ $("downloadBtn").addEventListener("click",function(){
 });
 var resetArmed=false;
 $("resetBtn").addEventListener("click",function(){
-  if(spinning || upgrading || (typeof battling!=="undefined" && battling)){
-    toast("Poczekaj na zakończenie losowania, upgradera albo walki."); return;
+  if(spinning || upgrading || (typeof battling!=="undefined" && battling)
+     || (typeof jpBusy!=="undefined" && jpBusy)){
+    toast("Poczekaj na zakończenie losowania, upgradera, walki albo Jackpota."); return;
   }
   if(!resetArmed){
     resetArmed=true; this.textContent="Na pewno? Kliknij jeszcze raz, aby skasować postęp";
     setTimeout(function(){ resetArmed=false; $("resetBtn").textContent="Zacznij od nowa"; },4000);
     return;
   }
-  S=freshState(); stakeUids=[]; targetRef=null; resetArmed=false;
+  S=freshState(); stakeUids=[]; targetRef=null; jpUids=[]; currentJackpot=null; resetArmed=false;
   this.textContent="Zacznij od nowa";
   toast("Nowa gra! Masz 1 500 monet na start.");
   afterChange(true); renderCodeStatus();
@@ -2714,6 +3318,7 @@ function showTab(name){
   if(name==="upgrader") renderUpgrader();
   if(name==="shop") renderShop();
   if(name==="battle") renderBattle();
+  if(name==="jackpot") renderJackpot();
   if(name==="earn") renderEarn();
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -2749,7 +3354,7 @@ document.addEventListener("keydown",function(e){
   $("jackpotVal").textContent=n(top.value)+" monet";
   $("jackpotName").textContent=top.name+" · "+caseById(top.caseId).name;
   initBattleControls();
-  renderCases(); renderInventory(); renderIndex(); renderUpgrader(); renderShop(); renderBattle(); renderEarn();
+  renderCases(); renderInventory(); renderIndex(); renderUpgrader(); renderShop(); renderBattle(); renderJackpot(); renderEarn();
   renderCodeStatus(); updateCloudButtons(); renderSoundBtn(); renderHUD(false);
   scheduleGolden(true);
 })();
