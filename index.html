@@ -1,0 +1,2736 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Symulator skrzynek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9edf4; --panel:#ffffff; --panel2:#f1f4fa; --text:#141b2a; --muted:#5a6a84;
+  --line:#d4dbe8; --gold:#b45309; --gold2:#f59e0b; --cyan:#0284c7; --good:#15803d; --bad:#dc2626;
+  --r-common:#5b7a99; --r-rare:#2563eb; --r-epic:#9333ea; --r-legendary:#ea580c; --r-mythic:#e11d48;
+  --shadow:0 10px 30px rgba(20,30,55,.12);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#090d16; --panel:#121826; --panel2:#0d1322; --text:#edf1fa; --muted:#94a4bf;
+    --line:#23304a; --gold:#fbbf24; --gold2:#f59e0b; --cyan:#38bdf8; --good:#4ade80; --bad:#f87171;
+    --r-common:#9db4c8; --r-rare:#5ea8ff; --r-epic:#c084fc; --r-legendary:#fb923c; --r-mythic:#fb4d7d;
+    --shadow:0 14px 36px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Barlow",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font-family:inherit;cursor:pointer;min-height:40px}
+button:disabled{opacity:.45;cursor:not-allowed}
+select,input,textarea{font-family:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:40px}
+h1,h2,h3,.num{font-family:"Oxanium","Barlow",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 48px}
+
+/* ---------- HUD ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:10px 16px 0}
+.hud{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 14px;
+  display:flex;align-items:center;gap:10px;min-height:52px}
+.stat .lab{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.stat .val{font-family:"Oxanium",sans-serif;font-weight:800;font-size:1.25rem;line-height:1.05}
+.stat.coins{border-color:color-mix(in srgb,var(--gold2) 55%,var(--line))}
+.stat.coins .val{color:var(--gold)}
+.stat.coins.pop{animation:pop .35s ease}
+@keyframes pop{40%{transform:scale(1.06)}}
+.coin-ico{width:30px;height:30px;flex:none}
+.lvlbar{width:110px;height:8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:4px}
+.lvlbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),#818cf8);border-radius:99px;transition:width .5s ease}
+.icon-btn{margin-left:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  width:52px;min-height:52px;display:grid;place-items:center;color:var(--muted)}
+.icon-btn svg{width:24px;height:24px}
+.tabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;white-space:nowrap;background:transparent;border:0;border-bottom:3px solid transparent;
+  color:var(--muted);font-weight:700;font-size:.98rem;padding:10px 8px;display:flex;align-items:center;justify-content:center;gap:7px}
+.tab svg{width:19px;height:19px;flex:none}
+.tab.active{color:var(--text);border-bottom-color:var(--gold2)}
+.tab .badge{background:var(--gold2);color:#1a1205;border-radius:99px;font-size:.72rem;font-weight:800;padding:1px 7px}
+.active-effects{display:none;gap:7px;flex-wrap:wrap;padding:0 0 10px}
+.active-effects.show{display:flex}
+.effect-chip{background:color-mix(in srgb,var(--gold2) 18%,var(--panel));border:1px solid color-mix(in srgb,var(--gold2) 55%,var(--line));
+  color:var(--text);border-radius:99px;padding:4px 10px;font-size:.82rem;font-weight:800}
+.hidden-code{font-family:"Oxanium",sans-serif;font-size:.68rem;font-weight:700;letter-spacing:.16em;
+  color:var(--muted);opacity:.3;user-select:text;white-space:nowrap;transition:opacity .2s}
+.hidden-code:hover{opacity:.72}
+.jackpot .hidden-code{color:#c4b5fd;opacity:.34}
+.code-form{display:flex;gap:9px;flex-wrap:wrap}
+.code-form input{flex:1;min-width:180px;text-transform:uppercase;font-family:"Oxanium",sans-serif;font-weight:700;letter-spacing:.06em}
+.code-status{min-height:1.45em;color:var(--muted);font-weight:700;margin-top:10px}
+.cloud-status{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:11px 13px;
+  color:var(--muted);font-weight:700;margin:12px 0;line-height:1.45}
+.cloud-status.ok{border-color:color-mix(in srgb,var(--good) 55%,var(--line));color:var(--good)}
+.cloud-status.err{border-color:color-mix(in srgb,var(--bad) 55%,var(--line));color:var(--bad)}
+.cloud-fields{display:grid;gap:9px}
+.cloud-fields input{width:100%}
+.setup{margin-top:14px;color:var(--muted);line-height:1.55}
+.setup summary{cursor:pointer;color:var(--text);font-weight:800}
+.setup pre{white-space:pre-wrap;word-break:break-word;background:var(--panel2);border:1px solid var(--line);
+  border-radius:12px;padding:12px;font-size:.78rem;color:var(--text);overflow:auto}
+.price-boost{font-size:.82rem;color:var(--good);font-weight:800}
+
+/* ---------- sklep i walki ---------- */
+.shop-head{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.refresh-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:800}
+.refresh-box span{color:var(--gold);font-family:"Oxanium",sans-serif;font-size:1.15rem}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
+.shop-card{position:relative}
+.shop-card.sold{opacity:.58}
+.deal-badge{position:absolute;top:10px;right:10px;z-index:2;background:var(--gold2);color:#241503;
+  border-radius:99px;padding:3px 9px;font-size:.76rem;font-weight:900}
+.shop-price{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:8px 0 10px}
+.shop-price .now{font-family:"Oxanium",sans-serif;font-weight:800;font-size:1.25rem;color:var(--gold)}
+.shop-price .was{color:var(--muted);text-decoration:line-through;font-weight:700}
+.battle-setup{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end;margin-bottom:18px}
+.battle-setup label{font-weight:800;color:var(--muted);display:grid;gap:7px}
+.battle-setup select{width:100%}
+.battle-arena{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px}
+.versus{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;text-align:center;margin-bottom:16px}
+.fighter{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:16px 10px}
+.fighter .avatar{width:58px;height:58px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#241503;font-family:"Oxanium",sans-serif;font-size:1.5rem;font-weight:900}
+.fighter.bot .avatar{background:linear-gradient(180deg,#38bdf8,#2563eb);color:#fff}
+.fighter .name{font-family:"Oxanium",sans-serif;font-weight:800;font-size:1.15rem}
+.fighter .score{font-family:"Oxanium",sans-serif;font-weight:800;font-size:2rem;color:var(--gold);line-height:1.1}
+.fighter .total{color:var(--muted);font-weight:700}
+.vs{font-family:"Oxanium",sans-serif;font-size:1.6rem;font-weight:900;color:var(--muted)}
+.battle-status{text-align:center;font-family:"Oxanium",sans-serif;font-weight:800;font-size:1.25rem;min-height:2rem;margin:8px 0 14px}
+.battle-status.win{color:var(--good)} .battle-status.lose{color:var(--bad)}
+.round-list{display:grid;gap:10px}
+.round-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.round-card{background:var(--panel2);border:1px solid var(--line);border-top:4px solid var(--rc);
+  border-radius:15px;padding:10px;text-align:center;min-width:0}
+.round-card.winner{outline:2px solid var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel2))}
+.round-card svg{width:min(190px,100%);height:auto}
+.round-card .nm{font-weight:800;line-height:1.2}
+.round-card .meta{color:var(--muted);font-size:.85rem}
+.round-card .pr{font-family:"Oxanium",sans-serif;color:var(--gold);font-weight:800;font-size:1.1rem}
+.round-mid{align-self:center;text-align:center;color:var(--muted);font-weight:900;font-family:"Oxanium",sans-serif}
+.battle-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.battle-note{color:var(--muted);text-align:center;margin:12px auto 0;max-width:680px;line-height:1.5}
+
+/* ---------- generic ---------- */
+.btn{border:0;border-radius:12px;padding:11px 18px;font-weight:700;font-size:1rem;
+  background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#241503;box-shadow:0 4px 0 #b45309;transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #b45309}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 50%,var(--line));box-shadow:none}
+.btn.small{padding:8px 13px;font-size:.9rem;border-radius:10px}
+.view{display:none;padding-top:22px}
+.view.active{display:block}
+.hero{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.hero h1{margin:0;font-size:clamp(1.7rem,4.5vw,2.5rem);font-weight:800;letter-spacing:.01em}
+.hero p{margin:6px 0 0;color:var(--muted);max-width:560px;font-size:1.02rem}
+.jackpot{background:linear-gradient(135deg,#2a1450,#120a2e);border:1px solid #6d4bd8;border-radius:16px;
+  padding:14px 18px;color:#fff;min-width:250px;box-shadow:var(--shadow)}
+.jackpot .lab{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#c4b5fd;font-weight:700}
+.jackpot .big{font-family:"Oxanium",sans-serif;font-size:1.7rem;font-weight:800;color:#fde68a}
+.jackpot .sub{color:#ddd6fe;font-size:.9rem}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.controls .lab{color:var(--muted);font-weight:600}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;color:var(--muted);font-weight:800;border-radius:9px;padding:7px 16px;min-height:38px;font-family:"Oxanium",sans-serif}
+.seg button.on{background:var(--gold2);color:#241503}
+.toggle{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:9px 15px;font-weight:700;display:flex;gap:8px;align-items:center}
+.toggle .dot{width:11px;height:11px;border-radius:99px;background:var(--line)}
+.toggle.on{color:var(--text);border-color:var(--gold2)}
+.toggle.on .dot{background:var(--gold2)}
+
+/* ---------- cases ---------- */
+.case-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.case-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.case-art{position:relative;padding:20px 16px 6px;text-align:center;overflow:hidden}
+.case-art::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(420px 200px at 50% -10%,var(--glow),transparent 70%)}
+.case-art svg{position:relative;width:190px;max-width:70%;height:auto;filter:drop-shadow(0 16px 18px rgba(0,0,0,.35))}
+.case-body{padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.case-body h3{margin:0;font-size:1.3rem;font-weight:800}
+.case-body .desc{margin:0;color:var(--muted);font-size:.94rem}
+.odds{display:flex;height:9px;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.odds i{display:block;height:100%}
+.odds-lab{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);font-weight:600}
+.case-foot{margin-top:auto;display:flex;gap:9px}
+.case-foot .btn{flex:1}
+.contents{display:none;border-top:1px dashed var(--line);padding-top:10px;flex-direction:column;gap:5px}
+.contents.open{display:flex}
+.content-row{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:10px;padding:5px 10px 5px 4px}
+.content-row .thumb{width:74px;flex:none}
+.content-row .nm{font-weight:700;font-size:.9rem;line-height:1.15}
+.content-row .meta{font-size:.78rem;color:var(--muted)}
+.content-row .pr{margin-left:auto;text-align:right;font-family:"Oxanium",sans-serif;font-weight:700;font-size:.92rem;white-space:nowrap}
+.content-row .pr small{display:block;color:var(--muted);font-family:"Barlow",sans-serif;font-weight:600}
+
+/* ---------- item cards ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.toolbar .spacer{flex:1}
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
+.item-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);
+  border-top:4px solid var(--rc)}
+.item-art{background:radial-gradient(300px 150px at 50% 0%,color-mix(in srgb,var(--rc) 32%,transparent),transparent 72%),linear-gradient(180deg,#1a2338,#101726);
+  padding:14px 12px 4px;position:relative}
+.item-art svg{width:100%;height:auto;display:block}
+.item-body{padding:12px 15px 15px}
+.item-body .nm{font-weight:700;font-size:1.02rem;line-height:1.2}
+.item-body .rar{font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--rc)}
+.item-body .meta{color:var(--muted);font-size:.85rem;margin-top:3px;line-height:1.45}
+.item-body .price{font-family:"Oxanium",sans-serif;font-weight:800;font-size:1.2rem;color:var(--gold);margin:8px 0 10px}
+.item-actions{display:flex;gap:8px}
+.item-actions .btn{flex:1}
+.pill{display:inline-block;border-radius:99px;padding:1px 8px;font-size:.72rem;font-weight:800;letter-spacing:.04em}
+.pill.licznik{background:#7c2d12;color:#fed7aa}
+.pill.cond{background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.empty{text-align:center;padding:56px 20px;border:2px dashed var(--line);border-radius:20px;color:var(--muted)}
+.empty h3{color:var(--text);margin:0 0 6px;font-size:1.3rem}
+.empty .btn{margin-top:14px}
+
+/* ---------- upgrader ---------- */
+.up-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:stretch}
+.slot{background:var(--panel);border:2px dashed var(--line);border-radius:20px;padding:18px;text-align:center;min-height:250px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;color:var(--text)}
+.slot.filled{border-style:solid;border-top:5px solid var(--rc)}
+.slot .lab{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:800}
+.slot svg{width:min(230px,80%);height:auto}
+.slot .nm{font-weight:800;font-size:1.1rem}
+.slot .price{font-family:"Oxanium",sans-serif;font-weight:800;color:var(--gold);font-size:1.25rem}
+.slot .hint{color:var(--muted)}
+.wheel-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:6px 2px}
+.wheel{position:relative;width:190px;height:190px;border-radius:50%;border:8px solid var(--panel);
+  box-shadow:var(--shadow),inset 0 0 0 2px var(--line);background:conic-gradient(var(--good) 0deg,var(--panel2) 0deg)}
+.wheel .hub{position:absolute;inset:26%;border-radius:50%;background:var(--panel);border:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
+.wheel .hub .pct{font-family:"Oxanium",sans-serif;font-weight:800;font-size:1.55rem;line-height:1}
+.wheel .hub .mult{color:var(--muted);font-weight:700;font-size:.85rem}
+.needle{position:absolute;left:50%;top:50%;width:6px;height:47%;margin-left:-3px;z-index:3;
+  transform-origin:50% 0;transform:rotate(180deg)}
+.needle i{display:block;width:6px;height:100%;background:var(--gold2);border-radius:99px;box-shadow:0 0 8px rgba(0,0,0,.4)}
+.needle i::before{content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%);
+  border:9px solid transparent;border-top:14px solid var(--gold2)}
+.mult-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0}
+.up-result{text-align:center;font-family:"Oxanium",sans-serif;font-weight:800;font-size:1.35rem;min-height:2rem;margin-top:14px}
+.up-result.win{color:var(--good)} .up-result.lose{color:var(--bad)}
+
+
+/* ---------- upgrader x4 / blokada / kolekcja / zlota moneta ---------- */
+.slot{cursor:pointer}
+.slot:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.stake-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.stake-mini{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:var(--panel2);border:1px solid var(--line);border-top:4px solid var(--rc);
+  border-radius:14px;padding:8px 8px 9px;min-height:104px;justify-content:center}
+.stake-mini svg{width:100%;height:auto}
+.stake-mini .nm{font-weight:800;font-size:.86rem;line-height:1.15}
+.stake-mini .pr{font-family:"Oxanium",sans-serif;font-weight:800;color:var(--gold);font-size:.92rem}
+.stake-mini.empty-cell{border-top:1px dashed var(--line);border-style:dashed;color:var(--muted)}
+.stake-mini.empty-cell .plus{font-size:1.7rem;line-height:1}
+.stake-mini.empty-cell .hint{font-size:.8rem}
+.stake-remove{position:absolute;top:5px;right:5px;width:28px;height:28px;min-height:28px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--bad);font-weight:900;font-size:1rem;
+  line-height:1;display:grid;place-items:center;padding:0;z-index:2}
+.stake-remove:hover{border-color:var(--bad)}
+.pick-row.selected{outline:2px solid var(--gold2);background:color-mix(in srgb,var(--gold2) 16%,var(--panel2))}
+.pick-check{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);
+  display:grid;place-items:center;font-weight:900;color:#241503;background:transparent}
+.pick-row.selected .pick-check{background:var(--gold2);border-color:var(--gold2)}
+.lock-btn{position:absolute;top:8px;right:8px;width:38px;height:38px;min-height:38px;border-radius:11px;
+  border:1px solid rgba(255,255,255,.25);background:rgba(10,15,26,.55);color:#cbd5e1;
+  display:grid;place-items:center;padding:0;z-index:2}
+.lock-btn svg{width:20px;height:20px}
+.lock-btn.on{background:var(--gold2);color:#241503;border-color:var(--gold2)}
+.collection-line{font-size:.9rem;color:var(--muted);font-weight:800}
+.collection-summary{font-weight:800;color:var(--muted)}
+.disc-badge{display:inline-block;border-radius:99px;padding:1px 8px;font-size:.7rem;font-weight:800;
+  letter-spacing:.03em;background:var(--panel);border:1px solid var(--line);color:var(--muted);vertical-align:2px}
+.disc-badge.on{background:color-mix(in srgb,var(--good) 18%,var(--panel));border-color:var(--good);color:var(--good)}
+.up-history{margin-top:24px}
+.up-history h2{margin:0 0 4px}
+.hist-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:9px 0;border-top:1px dashed var(--line);font-weight:700}
+.hist-row .res{font-family:"Oxanium",sans-serif;font-weight:800;white-space:nowrap}
+.hist-row .res.win{color:var(--good)} .hist-row .res.lose{color:var(--bad)}
+.hist-row .hist-chance{margin-left:auto;color:var(--muted);font-size:.9rem;white-space:nowrap}
+#goldenCoin{position:fixed;z-index:65;width:66px;height:66px;min-height:66px;border-radius:50%;border:0;
+  background:radial-gradient(circle at 34% 30%,#fef3c7,#f59e0b 55%,#b45309);color:#7c2d12;
+  font-family:"Oxanium",sans-serif;font-weight:800;font-size:1.9rem;
+  box-shadow:0 14px 34px rgba(245,158,11,.55),inset 0 -7px 0 rgba(0,0,0,.18),inset 0 0 0 8px rgba(255,255,255,.2);
+  animation:goldenPulse .8s ease-in-out infinite alternate}
+#goldenCoin[hidden]{display:none}
+@keyframes goldenPulse{from{transform:scale(1) rotate(-5deg)}to{transform:scale(1.13) rotate(5deg)}}
+@media (prefers-reduced-motion: reduce){ #goldenCoin{animation:none} }
+
+/* ---------- indeks skinów / auto-sprzedaż ---------- */
+.autosell-panel{margin-bottom:18px}
+.autosell-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+.autosell-head p{margin-bottom:0;max-width:640px}
+.switch{flex:none;width:62px;height:34px;min-height:34px;border-radius:99px;border:1px solid var(--line);
+  background:var(--panel2);position:relative;padding:0;transition:background .2s,border-color .2s}
+.switch .knob{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+  background:var(--muted);transition:transform .2s,background .2s}
+.switch.on{background:color-mix(in srgb,var(--good) 32%,var(--panel));border-color:var(--good)}
+.switch.on .knob{transform:translateX(28px);background:var(--good)}
+.switch:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.autosell-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:16px}
+.autosell-controls label{font-weight:800;color:var(--muted);display:grid;gap:7px}
+.limit-wrap{display:flex;align-items:center;gap:8px;color:var(--text)}
+.limit-wrap input{width:150px;font-family:"Oxanium",sans-serif;font-weight:800;font-size:1.1rem;color:var(--gold)}
+.preset-row{display:flex;gap:7px;flex-wrap:wrap}
+.preset-row button{border:1px solid var(--line);background:var(--panel2);color:var(--muted);
+  border-radius:99px;padding:7px 13px;font-weight:800;min-height:38px}
+.preset-row button.on{border-color:var(--gold2);color:var(--gold);
+  background:color-mix(in srgb,var(--gold2) 16%,var(--panel2))}
+.autosell-summary{margin:14px 0 0 !important;color:var(--text) !important;font-weight:700;line-height:1.5}
+.index-summary{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.index-progress{flex:1;min-width:180px;height:12px;border-radius:99px;background:var(--panel2);
+  border:1px solid var(--line);overflow:hidden}
+.index-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold2));
+  border-radius:99px;transition:width .5s ease}
+.index-group{margin-bottom:26px}
+.index-group-head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:0 0 12px}
+.index-group-head h2{margin:0;font-size:1.25rem}
+.index-group-head .meta{color:var(--muted);font-weight:700;font-size:.92rem}
+.index-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:16px}
+.index-card{position:relative}
+.index-card.undiscovered .item-art svg{filter:grayscale(1);opacity:.42}
+.index-card.undiscovered .nm{color:var(--muted)}
+.index-flag{position:absolute;top:10px;left:10px;z-index:2;border-radius:99px;padding:3px 10px;
+  font-size:.72rem;font-weight:900;letter-spacing:.04em;background:rgba(10,15,26,.62);color:#cbd5e1;
+  border:1px solid rgba(255,255,255,.25)}
+.index-flag.owned{background:var(--good);color:#06130a;border-color:var(--good)}
+.index-flag.discovered{background:var(--gold2);color:#241503;border-color:var(--gold2)}
+.pill.autosold{background:color-mix(in srgb,var(--good) 24%,var(--panel));color:var(--good);
+  border:1px solid var(--good)}
+.index-search{flex:1;min-width:170px}
+
+/* ---------- earn ---------- */
+.earn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 6px;font-size:1.25rem}
+.panel p{color:var(--muted);margin:0 0 14px}
+.big-coin{display:block;margin:8px auto;width:170px;height:170px;border-radius:50%;border:0;position:relative;
+  background:radial-gradient(circle at 34% 30%,#fde68a,#f59e0b 55%,#b45309);color:#7c2d12;
+  font-family:"Oxanium",sans-serif;font-weight:800;font-size:2.4rem;
+  box-shadow:0 14px 30px rgba(245,158,11,.35),inset 0 -8px 0 rgba(0,0,0,.18),inset 0 0 0 10px rgba(255,255,255,.18);
+  transition:transform .07s}
+.big-coin:active{transform:scale(.94)}
+.shop-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px dashed var(--line)}
+.shop-row[hidden]{display:none}
+.shop-row .grow{flex:1}
+.shop-row .t{font-weight:800}
+.shop-row .d{color:var(--muted);font-size:.9rem}
+.ach{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px dashed var(--line)}
+.ach .medal{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.ach.done .medal{background:linear-gradient(180deg,#fde68a,#f59e0b);color:#7c2d12;border-color:#b45309}
+.ach .t{font-weight:800}.ach .d{color:var(--muted);font-size:.9rem}
+.ach .rw{margin-left:auto;font-family:"Oxanium",sans-serif;font-weight:800;color:var(--gold);white-space:nowrap}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.statbox{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px}
+.statbox .v{font-family:"Oxanium",sans-serif;font-weight:800;font-size:1.3rem}
+.statbox .l{color:var(--muted);font-size:.83rem;font-weight:600}
+textarea{width:100%;min-height:74px;resize:vertical;font-size:.82rem;word-break:break-all}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+
+/* ---------- modal / roulette ---------- */
+.overlay{position:fixed;inset:0;z-index:80;background:rgba(5,8,15,.72);backdrop-filter:blur(5px);
+  display:none;align-items:center;justify-content:center;padding:14px;
+  padding-bottom:max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.overlay.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:22px;width:min(920px,100%);
+  max-height:92dvh;overflow-y:auto;padding:22px;box-shadow:var(--shadow)}
+.modal h2{margin:0 0 4px;font-size:1.45rem}
+.modal .sub{color:var(--muted);margin:0 0 16px}
+.strip-wrap{position:relative;margin:14px 0;border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,#131c30,#0c1220);border:1px solid var(--line)}
+.strip{display:flex;will-change:transform;padding:12px 0}
+.cell{flex:none;width:128px;padding:8px 8px 10px;text-align:center;border-right:1px solid rgba(255,255,255,.06);
+  border-bottom:4px solid var(--rc);color:#e8eef9}
+.cell svg{width:100%;height:auto}
+.cell .nm{font-size:.78rem;font-weight:700;line-height:1.15;min-height:2em}
+.cell .pr{font-family:"Oxanium",sans-serif;font-size:.82rem;color:#fbbf24;font-weight:700}
+.cell.winner{background:color-mix(in srgb,var(--rc) 26%,transparent);box-shadow:inset 0 0 0 2px var(--rc)}
+.marker{position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--gold2);z-index:3;
+  box-shadow:0 0 14px rgba(245,158,11,.9)}
+.marker::before,.marker::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border:10px solid transparent}
+.marker::before{top:0;border-top:13px solid var(--gold2)}
+.marker::after{bottom:0;border-bottom:13px solid var(--gold2)}
+.result-box{text-align:center;padding:6px 0 2px}
+.result-box .total{font-family:"Oxanium",sans-serif;font-size:1.6rem;font-weight:800}
+.profit-pos{color:var(--good)} .profit-neg{color:var(--bad)}
+.modal-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.pick-list{display:flex;flex-direction:column;gap:8px;max-height:52dvh;overflow-y:auto;padding-right:2px}
+.pick-row{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel2);
+  border:1px solid var(--line);border-left:5px solid var(--rc);border-radius:14px;padding:8px 14px 8px 8px;color:var(--text);width:100%}
+.pick-row .thumb{width:104px;flex:none}
+.pick-row .nm{font-weight:800}
+.pick-row .meta{color:var(--muted);font-size:.86rem}
+.pick-row .pr{margin-left:auto;text-align:right;font-family:"Oxanium",sans-serif;font-weight:800;color:var(--gold);white-space:nowrap}
+.pick-row .pr small{display:block;color:var(--muted);font-family:"Barlow",sans-serif}
+.pick-row:disabled{opacity:.4}
+
+/* ---------- toast / fx ---------- */
+#toasts{position:fixed;left:50%;transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center;
+  bottom:max(18px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));width:min(94vw,520px);pointer-events:none}
+.toast{background:#161f33;color:#f2f6ff;border:1px solid #33456b;border-radius:14px;padding:12px 18px;
+  font-weight:700;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.45);animation:toastin .3s ease}
+@keyframes toastin{from{opacity:0;transform:translateY(12px)}}
+.floater{position:fixed;z-index:110;font-family:"Oxanium",sans-serif;font-weight:800;color:var(--gold);
+  pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.35);font-size:1.15rem}
+#confetti{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+#confetti i{position:absolute;top:-16px;width:10px;height:16px;border-radius:3px}
+.shake{animation:shake .4s ease}
+@keyframes shake{20%{transform:translateX(-6px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}
+
+@media (max-width:720px){
+  .wrap{padding:0 12px 40px}
+  .topbar-in{padding:8px 12px 0}
+  .hud{flex-wrap:nowrap;gap:7px}
+  .stat{padding:7px 9px;min-height:48px;flex:1;min-width:0;gap:6px}
+  .stat .val{font-size:1rem;white-space:nowrap}
+  .stat .lab{font-size:.58rem;line-height:1.25}
+  .coin-ico{display:none}
+  .lvlbar{width:56px}
+  .icon-btn{width:46px;min-height:48px;flex:none;margin-left:0}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}
+  .tab{font-size:.82rem;padding:9px 2px;gap:4px;min-width:0;position:relative}
+  .tab svg{display:none}
+  .tab .badge{position:absolute;top:3px;right:3px}
+  .case-grid{grid-template-columns:1fr}
+  .inv-grid{grid-template-columns:repeat(2,1fr);gap:11px}
+  .item-body{padding:10px 11px 12px}
+  .item-body .nm{font-size:.92rem}
+  .item-actions{flex-direction:column}
+  .up-grid{grid-template-columns:1fr}
+  .slot{min-height:190px}
+  .wheel{width:170px;height:170px}
+  .cell{width:108px}
+  .modal{padding:16px}
+  .pick-row .thumb{width:78px}
+  .jackpot{width:100%}
+  .shop-grid{grid-template-columns:repeat(2,1fr);gap:11px}
+  .index-grid{grid-template-columns:repeat(2,1fr);gap:11px}
+  .autosell-head{gap:10px}
+  .battle-setup{grid-template-columns:1fr}
+  .battle-arena{padding:14px}
+  .versus{gap:7px}
+  .fighter{padding:12px 5px}
+  .fighter .avatar{width:46px;height:46px}
+  .fighter .name{font-size:.98rem}
+  .fighter .score{font-size:1.55rem}
+  .round-row{gap:6px}
+  .round-card{padding:7px 5px}
+  .round-card .nm{font-size:.84rem}
+  .round-card .meta{font-size:.74rem}
+  .round-mid{font-size:.78rem}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .toast,.stat.coins.pop,.shake{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="hud">
+      <div class="stat coins" id="coinStat">
+        <svg class="coin-ico" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#f59e0b"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#b45309" stroke-width="2.5"/><path d="M20 12l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L12 17.7l5.6-.7z" fill="#b45309"/></svg>
+        <div><div class="lab">Monety</div><div class="val" id="hudCoins">0</div></div>
+      </div>
+      <div class="stat">
+        <div><div class="lab">Wartość ekwipunku</div><div class="val" id="hudInv">0</div></div>
+      </div>
+      <div class="stat">
+        <div>
+          <div class="lab">Poziom <span id="hudLevel">1</span></div>
+          <div class="lvlbar"><i id="hudXp" style="width:0%"></i></div>
+        </div>
+      </div>
+      <button class="icon-btn" id="soundBtn" aria-label="Włącz lub wyłącz dźwięk" aria-pressed="true"></button>
+    </div>
+    <nav class="tabs" aria-label="Zakładki gry">
+      <button class="tab active" data-tab="cases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8l9-4 9 4v8l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v8"/></svg>Skrzynki</button>
+      <button class="tab" data-tab="inventory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8a7 7 0 0 1 14 0v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M9 21v-6h6v6M9 8V6a3 3 0 0 1 6 0v2"/></svg>Ekwipunek <span class="badge" id="invBadge" hidden>0</span></button>
+      <button class="tab" data-tab="index"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1z"/><path d="M5 19a1 1 0 0 1 1-1h13M9 8h6M9 12h4"/></svg>Indeks</button>
+      <button class="tab" data-tab="upgrader"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Upgrader</button>
+      <button class="tab" data-tab="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h16l-1.5 12h-13z"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg>Sklep</button>
+      <button class="tab" data-tab="battle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l11 11M19 4L8 15M4 15l5 5M20 15l-5 5"/></svg>Walki</button>
+      <button class="tab" data-tab="earn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4 0 1.3-1.3 2.3-3 2.3-1.4 0-2.6-.6-3.2-1.7"/></svg>Zarabiaj</button>
+    </nav>
+    <div class="active-effects" id="activeEffects" aria-live="polite"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <!-- SKRZYNKI -->
+  <section class="view active" id="view-cases">
+    <div class="hero">
+      <div>
+        <h1>Wybierz skrzynkę</h1>
+        <p>Losuj skiny, sprzedawaj je za monety albo ryzykuj w upgraderze. Im droższa skrzynka, tym większa możliwa wygrana.</p>
+      </div>
+      <div class="jackpot">
+        <div class="lab">Największa wygrana w grze</div>
+        <div class="big" id="jackpotVal">—</div>
+        <div class="sub" id="jackpotName">—</div>
+        <div class="hidden-code" aria-hidden="true">ZLOTY-DESZCZ</div>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="lab">Otwieraj naraz:</span>
+      <div class="seg" id="qtySeg" role="group" aria-label="Liczba skrzynek naraz">
+        <button data-qty="1" class="on">×1</button>
+        <button data-qty="3">×3</button>
+        <button data-qty="5">×5</button>
+      </div>
+      <button class="toggle" id="fastToggle" aria-pressed="false"><span class="dot"></span>Szybkie otwieranie</button>
+      <span class="hidden-code" style="margin-left:auto" aria-hidden="true">NEON-1500</span>
+    </div>
+    <div class="case-grid" id="caseGrid"></div>
+  </section>
+
+  <!-- EKWIPUNEK -->
+  <section class="view" id="view-inventory">
+    <div class="hero"><div>
+      <h1>Twój ekwipunek</h1>
+      <p>Sprzedawaj skiny za monety albo dodawaj je do upgradera — możesz postawić naraz do 4 skinów. Ulubione zabezpiecz kłódką, żeby nie sprzedać ich przypadkiem.</p>
+    </div><span class="hidden-code" aria-hidden="true">TURBO-KOPALNIA</span></div>
+    <div class="toolbar">
+      <select id="invSort" aria-label="Sortowanie ekwipunku">
+        <option value="value-desc">Najdroższe najpierw</option>
+        <option value="value-asc">Najtańsze najpierw</option>
+        <option value="new">Najnowsze</option>
+        <option value="rarity">Według rzadkości</option>
+      </select>
+      <select id="invFilter" aria-label="Filtr rzadkości">
+        <option value="all">Wszystkie rzadkości</option>
+        <option value="common">Pospolite</option>
+        <option value="rare">Rzadkie</option>
+        <option value="epic">Epickie</option>
+        <option value="legendary">Legendarne</option>
+        <option value="mythic">Mityczne</option>
+      </select>
+      <span class="collection-summary" id="collectionSummary"></span>
+      <div class="spacer"></div>
+      <button class="btn ghost small" id="sellCommonsBtn">Sprzedaj pospolite</button>
+      <button class="btn small" id="sellAllBtn">Sprzedaj wszystko</button>
+    </div>
+    <div id="invArea"></div>
+  </section>
+
+  <!-- INDEKS SKINÓW -->
+  <section class="view" id="view-index">
+    <div class="hero"><div>
+      <h1>Indeks skinów</h1>
+      <p>Wszystkie skiny w grze w jednym miejscu: ich rzadkość, wartość bazowa i szansa wypadnięcia. Odkrywaj kolejne, otwierając skrzynki, wygrywając walki i kupując w sklepie.</p>
+    </div></div>
+    <div class="panel autosell-panel">
+      <div class="autosell-head">
+        <div>
+          <h2>Auto-sprzedaż duplikatów</h2>
+          <p>Gdy zdobędziesz skin, który już masz w ekwipunku, gra sprzeda go od razu za monety — chyba że jest droższy od ustawionego limitu. Ty wybierasz kwotę.</p>
+        </div>
+        <button class="switch" id="autoSellToggle" role="switch" aria-checked="false" aria-label="Włącz lub wyłącz auto-sprzedaż duplikatów"><span class="knob"></span></button>
+      </div>
+      <div class="autosell-controls">
+        <label>Sprzedawaj duplikaty warte co najwyżej
+          <span class="limit-wrap"><input id="autoSellLimit" type="number" min="0" step="50" inputmode="numeric" aria-label="Limit auto-sprzedaży w monetach"><span>monet</span></span>
+        </label>
+        <div class="preset-row" id="autoSellPresets" role="group" aria-label="Szybki wybór limitu">
+          <button data-autosell-limit="100">100</button>
+          <button data-autosell-limit="500">500</button>
+          <button data-autosell-limit="1000">1 000</button>
+          <button data-autosell-limit="5000">5 000</button>
+          <button data-autosell-limit="20000">20 000</button>
+        </div>
+      </div>
+      <p class="autosell-summary" id="autoSellSummary" aria-live="polite"></p>
+      <div class="row" style="align-items:center">
+        <button class="btn ghost small" id="autoSellSweepBtn">Sprzedaj teraz duplikaty z ekwipunku</button>
+        <span class="collection-summary" id="autoSellStats"></span>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input class="index-search" id="indexSearch" type="search" placeholder="Szukaj skina po nazwie…" aria-label="Szukaj skina po nazwie">
+      <select id="indexRarity" aria-label="Filtr rzadkości w indeksie">
+        <option value="all">Wszystkie rzadkości</option>
+        <option value="common">Pospolite</option>
+        <option value="rare">Rzadkie</option>
+        <option value="epic">Epickie</option>
+        <option value="legendary">Legendarne</option>
+        <option value="mythic">Mityczne</option>
+      </select>
+      <select id="indexStatus" aria-label="Filtr statusu w indeksie">
+        <option value="all">Wszystkie skiny</option>
+        <option value="owned">Masz w ekwipunku</option>
+        <option value="discovered">Odkryte</option>
+        <option value="missing">Jeszcze nieodkryte</option>
+      </select>
+      <select id="indexSort" aria-label="Sortowanie indeksu">
+        <option value="value-desc">Najdroższe najpierw</option>
+        <option value="value-asc">Najtańsze najpierw</option>
+        <option value="rarity">Według rzadkości</option>
+        <option value="name">Alfabetycznie</option>
+      </select>
+    </div>
+    <div class="index-summary" id="indexSummary"></div>
+    <div id="indexGrid"></div>
+  </section>
+
+  <!-- UPGRADER -->
+  <section class="view" id="view-upgrader">
+    <div class="hero"><div>
+      <h1>Upgrader</h1>
+      <p>Postaw od 1 do 4 skinów z ekwipunku i wybierz droższy cel. Szansa zależy od łącznej wartości stawki — wygrasz cel albo stracisz wszystkie postawione skiny.</p>
+    </div></div>
+    <div class="up-grid">
+      <div class="slot" id="stakeSlot" role="button" tabindex="0" aria-label="Wybierz skiny do postawienia, maksymalnie 4"></div>
+      <div class="wheel-wrap">
+        <div class="wheel" id="wheel">
+          <div class="needle" id="needle"><i></i></div>
+          <div class="hub"><div class="pct" id="upPct">—</div><div class="mult" id="upMult">wybierz skiny</div></div>
+        </div>
+        <button class="btn" id="upgradeBtn" disabled>Ulepsz!</button>
+      </div>
+      <button class="slot" id="targetSlot"></button>
+    </div>
+    <div class="mult-row">
+      <span class="lab" style="color:var(--muted);font-weight:600;align-self:center">Szybka stawka:</span>
+      <button class="btn ghost small" id="stakeTopBtn">4 najdroższe</button>
+      <button class="btn ghost small" id="stakeCheapBtn">4 najtańsze</button>
+      <button class="btn ghost small" id="stakeClearBtn">Wyczyść stawkę</button>
+    </div>
+    <div class="mult-row" id="multRow" style="margin-top:-8px">
+      <span class="lab" style="color:var(--muted);font-weight:600;align-self:center">Szybki cel:</span>
+      <button class="btn ghost small" data-mult="1.5">×1,5</button>
+      <button class="btn ghost small" data-mult="2">×2</button>
+      <button class="btn ghost small" data-mult="3">×3</button>
+      <button class="btn ghost small" data-mult="5">×5</button>
+      <button class="btn ghost small" data-mult="10">×10</button>
+    </div>
+    <div style="text-align:right"><span class="hidden-code" aria-hidden="true">SZCZESLIWA-7</span></div>
+    <div class="up-result" id="upResult" aria-live="polite"></div>
+    <div id="upHistory"></div>
+  </section>
+
+  <!-- SKLEP -->
+  <section class="view" id="view-shop">
+    <div class="hero"><div>
+      <h1>Rotujący sklep</h1>
+      <p>Co 5 minut pojawia się sześć nowych ofert. Większość to zwykłe skiny, ale czasem trafia się epicka, legendarna, a nawet mityczna okazja.</p>
+    </div></div>
+    <div class="shop-head">
+      <div class="refresh-box">Nowe oferty za <span id="shopCountdown">5:00</span></div>
+      <div style="color:var(--muted);font-weight:700">Każdą ofertę możesz kupić raz w danej rotacji.</div>
+    </div>
+    <div class="shop-grid" id="shopGrid"></div>
+  </section>
+
+  <!-- WALKI -->
+  <section class="view" id="view-battle">
+    <div class="hero"><div>
+      <h1>Walki na skrzynki</h1>
+      <p>Zmierz się z botem Clankerem. W każdej rundzie oboje otwieracie tę samą skrzynkę, a o zwycięstwie decyduje łączna wartość łupu.</p>
+    </div></div>
+    <div class="battle-setup">
+      <label>Skrzynka do walki
+        <select id="battleCase" aria-label="Skrzynka do walki"></select>
+      </label>
+      <div>
+        <div style="font-weight:800;color:var(--muted);margin-bottom:7px">Liczba rund</div>
+        <div class="seg" id="battleRounds" role="group" aria-label="Liczba rund walki">
+          <button data-rounds="1">1</button>
+          <button data-rounds="3" class="on">3</button>
+          <button data-rounds="5">5</button>
+        </div>
+      </div>
+    </div>
+    <div class="battle-arena" id="battleArena"></div>
+    <p class="battle-note">Wpisowe to koszt wybranych skrzynek. Jeśli wygrasz, zgarniesz wszystkie skiny — swoje i bota. Przy remisie odzyskasz własne skiny, a przy porażce bot zabiera cały łup.</p>
+  </section>
+
+  <!-- ZARABIAJ -->
+  <section class="view" id="view-earn">
+    <div class="hero"><div>
+      <h1>Zarabiaj monety</h1>
+      <p>Zabrakło na skrzynkę? Klikaj monetę, odbieraj bonusy i rozbudowuj kopalnię.</p>
+    </div></div>
+    <div class="earn-grid">
+      <div class="panel">
+        <h2>Moneta szczęścia</h2>
+        <p>Każde kliknięcie daje <b id="clickInfo">3 monety</b>. Masz 5% szans na krytyczne ×10.</p>
+        <button class="big-coin" id="bigCoin" aria-label="Kliknij, aby zarobić monety">★</button>
+        <div class="shop-row">
+          <div class="grow"><div class="t">Silniejsze kliknięcie</div><div class="d" id="clickUpInfo">+2 monety za klik</div></div>
+          <button class="btn small" id="buyClickBtn">Kup</button>
+        </div>
+        <div class="shop-row">
+          <div class="grow"><div class="t">Automatyczna kopalnia</div><div class="d" id="autoInfo">+1 moneta na sekundę</div></div>
+          <button class="btn small" id="buyAutoBtn">Kup</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Bonusy</h2>
+        <p>Bonus czasowy możesz odebrać co 90 sekund. Za awans na wyższy poziom też dostajesz monety.</p>
+        <div class="shop-row" style="border-top:0">
+          <div class="grow"><div class="t">Bonus 400 monet</div><div class="d" id="bonusInfo">Gotowy do odbioru!</div></div>
+          <button class="btn small" id="bonusBtn">Odbierz</button>
+        </div>
+        <div class="shop-row" id="rescueRow" hidden>
+          <div class="grow"><div class="t">Pakiet ratunkowy</div><div class="d">500 monet, gdy nie stać Cię na żadną skrzynkę.</div></div>
+          <button class="btn small" id="rescueBtn">Odbierz 500</button>
+        </div>
+        <h2 style="margin-top:22px">Statystyki</h2>
+        <div class="stats-grid" id="statsGrid"></div>
+      </div>
+      <div class="panel">
+        <h2>Osiągnięcia</h2>
+        <p>Za każde osiągnięcie monety wpadają od razu na konto.</p>
+        <div id="achList"></div>
+      </div>
+      <div class="panel">
+        <h2>Kody promocyjne</h2>
+        <p>Pięć kodów jest ukrytych w różnych miejscach gry. Każdy działa raz na zapis, a efekty czasowe pokazują się u góry ekranu.</p>
+        <form class="code-form" id="codeForm">
+          <input id="codeInput" type="text" placeholder="Wpisz kod…" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Kod promocyjny">
+          <button class="btn small" type="submit">Aktywuj</button>
+        </form>
+        <div class="code-status" id="codeStatus" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <h2>Zapis w Firebase</h2>
+        <p>Po połączeniu własnego projektu Firebase gra zapisuje postęp w Cloud Firestore i automatycznie synchronizuje go po zalogowaniu. Sam zapis gry nie trafia do pamięci komputera.</p>
+        <div class="cloud-status" id="cloudStatus">Firebase nie jest jeszcze połączony. Wklej konfigurację projektu i zaloguj się.</div>
+        <div class="cloud-fields">
+          <textarea id="firebaseConfig" placeholder="Wklej tutaj firebaseConfig z konsoli Firebase…" aria-label="Konfiguracja Firebase" spellcheck="false"></textarea>
+          <input id="cloudEmail" type="email" placeholder="E-mail konta gracza" autocomplete="email" aria-label="E-mail konta gracza">
+          <input id="cloudPassword" type="password" placeholder="Hasło konta gracza" autocomplete="current-password" aria-label="Hasło konta gracza">
+        </div>
+        <div class="row">
+          <button class="btn small" id="cloudConnectBtn">Połącz Firebase</button>
+          <button class="btn ghost small" id="cloudLoginBtn">Zaloguj</button>
+          <button class="btn ghost small" id="cloudRegisterBtn">Załóż konto</button>
+        </div>
+        <div class="row">
+          <button class="btn ghost small" id="cloudSaveBtn" disabled>Zapisz teraz</button>
+          <button class="btn ghost small" id="cloudLoadBtn" disabled>Wczytaj z chmury</button>
+          <button class="btn danger small" id="cloudLogoutBtn" disabled>Wyloguj</button>
+        </div>
+        <details class="setup">
+          <summary>Jak przygotować Firebase?</summary>
+          <ol>
+            <li>W projekcie Firebase dodaj aplikację internetową i skopiuj jej <b>firebaseConfig</b>.</li>
+            <li>Włącz <b>Authentication → E-mail/hasło</b> oraz utwórz bazę <b>Cloud Firestore</b>.</li>
+            <li>W regułach Firestore wklej poniższy zapis. Każdy gracz będzie miał dostęp tylko do własnego zapisu.</li>
+          </ol>
+          <pre>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /saves/{uid} {
+      allow read, write: if request.auth != null
+        &amp;&amp; request.auth.uid == uid;
+    }
+  }
+}</pre>
+          <p>Nie wklejaj tutaj klucza konta usługi ani żadnego prywatnego klucza. Potrzebna jest wyłącznie publiczna konfiguracja aplikacji internetowej. Po zalogowaniu gra wczyta zapis z chmury, jeśli taki istnieje; jeśli go nie ma, wyśle obecny postęp.</p>
+        </details>
+      </div>
+      <div class="panel">
+        <h2>Kopia zapasowa i plik gry</h2>
+        <p>Skopiuj kod zapisu, żeby wrócić do gry później — wklej go poniżej i wczytaj. Możesz też pobrać całą grę jako jeden plik HTML, np. do wrzucenia na GitHub Pages.</p>
+        <textarea id="saveBox" placeholder="Tu pojawi się Twój kod zapisu albo wklej tu kod do wczytania…" aria-label="Kod zapisu gry"></textarea>
+        <div class="row">
+          <button class="btn small" id="exportBtn">Generuj kod zapisu</button>
+          <button class="btn ghost small" id="importBtn">Wczytaj z kodu</button>
+          <button class="btn ghost small" id="downloadBtn">Pobierz plik gry (HTML)</button>
+        </div>
+        <div class="row" style="margin-top:22px">
+          <button class="btn danger small" id="resetBtn">Zacznij od nowa</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="modal" id="modalBox"></div>
+</div>
+<button id="goldenCoin" hidden aria-label="Złota moneta — kliknij, aby odebrać bonus" title="Złota moneta! Kliknij szybko!">★</button>
+<div id="confetti"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+/* ================= DANE ================= */
+var RARITIES = {
+  common:   {name:"Pospolity",  color:"var(--r-common)",    hex:"#9db4c8", rank:0},
+  rare:     {name:"Rzadki",     color:"var(--r-rare)",      hex:"#5ea8ff", rank:1},
+  epic:     {name:"Epicki",     color:"var(--r-epic)",      hex:"#c084fc", rank:2},
+  legendary:{name:"Legendarny", color:"var(--r-legendary)", hex:"#fb923c", rank:3},
+  mythic:   {name:"Mityczny",   color:"var(--r-mythic)",    hex:"#fb4d7d", rank:4}
+};
+var WEIGHTS = [27,22,16,12,8.5,6,4,3,1.5];
+var RARITY_BY_IDX = ["common","common","common","rare","rare","epic","epic","legendary","mythic"];
+var CONDITIONS = [
+  {name:"Fabrycznie nowy", short:"FN", mult:1.30, w:8,  float:[0.00,0.07]},
+  {name:"Minimalne zużycie", short:"MW", mult:1.12, w:22, float:[0.07,0.15]},
+  {name:"Po testach bojowych", short:"FT", mult:1.00, w:40, float:[0.15,0.38]},
+  {name:"Mocno zużyty", short:"WW", mult:0.85, w:20, float:[0.38,0.45]},
+  {name:"Hartowany w bojach", short:"BS", mult:0.70, w:10, float:[0.45,0.80]}
+];
+/* items: [broń, nazwa, wzór] — wartość = koszt skrzynki × mnożnik z tablicy mults */
+var CASES = [
+ {id:"neon", name:"Neonowa Ulica", cost:50, hue:315, symbol:"bolt",
+  desc:"Miejskie neony, chrom i wyścigi o północy. Idealna skrzynka na start.",
+  mults:[0.12,0.18,0.28,0.50,0.85,1.6,2.6,4.5,11],
+  items:[["pistol","Neonowy Puls","stripes"],["smg","Graffiti Fali","splat"],["shotgun","Beton i Chrom","hex"],
+         ["rifle","Synthwave","waves"],["pistol","Chromowana Noc","stripes"],["smg","Laserowa Ucieczka","circuit"],
+         ["rifle","Nocny Wyścig","flames"],["knife","Neonowe Ostrze","shards"],["rifle","Cyber Smok","circuit"]]},
+ {id:"desert", name:"Pustynny Sztorm", cost:150, hue:32, symbol:"sun",
+  desc:"Piasek, żar i miraże. W środku czai się legendarna Fata Morgana.",
+  mults:[0.10,0.16,0.25,0.46,0.78,1.5,2.5,5,13],
+  items:[["pistol","Piaskowy Wędrowiec","waves"],["shotgun","Wydma","camo"],["smg","Karawana","stripes"],
+         ["rifle","Miraż","waves"],["pistol","Słoneczny Żar","flames"],["sniper","Oko Burzy","shards"],
+         ["rifle","Złoty Kanion","camo"],["knife","Kły Skorpiona","shards"],["sniper","Fata Morgana","waves"]]},
+ {id:"ice", name:"Lodowa Cytadela", cost:400, hue:199, symbol:"snow",
+  desc:"Mróz, kryształy i zorza polarna. Uważaj, żeby nie zamarznąć z emocji.",
+  mults:[0.09,0.14,0.23,0.44,0.75,1.5,2.6,5.5,14],
+  items:[["pistol","Szron","shards"],["smg","Kryształ Lodu","hex"],["shotgun","Lawina","splat"],
+         ["rifle","Zorza Polarna","waves"],["pistol","Głębia Lodowca","shards"],["sniper","Cisza Północy","stars"],
+         ["rifle","Lodowy Tron","hex"],["knife","Sopel","shards"],["gloves","Rękawice Mroźnego Króla","circuit"]]},
+ {id:"space", name:"Kosmiczna Flota", cost:1000, hue:262, symbol:"planet",
+  desc:"Nebule, pulsary i plazma prosto z pokładu gwiezdnego niszczyciela.",
+  mults:[0.08,0.13,0.21,0.42,0.72,1.45,2.6,5,14],
+  items:[["pistol","Pulsar","stars"],["smg","Orbita","circuit"],["shotgun","Meteor","splat"],
+         ["rifle","Nebula","stars"],["pistol","Kwazar","circuit"],["sniper","Horyzont Zdarzeń","waves"],
+         ["rifle","Gwiezdny Niszczyciel","hex"],["knife","Plazmowe Ostrze","flames"],["rifle","Galaktyczny Imperator","stars"]]},
+ {id:"dragon", name:"Smoczy Skarbiec", cost:2500, hue:8, symbol:"flame",
+  desc:"Złoto strzeżone przez smoka. Tylko dla odważnych — i bogatych.",
+  mults:[0.07,0.12,0.20,0.40,0.70,1.4,2.7,5,15],
+  items:[["pistol","Iskra Smoka","flames"],["shotgun","Oddech Bestii","splat"],["smg","Łuska","hex"],
+         ["rifle","Płomień Serca","flames"],["axe","Topór Strażnika","stripes"],["sniper","Oko Smoka","shards"],
+         ["rifle","Klątwa Skarbca","circuit"],["knife","Pazur Smoka","flames"],["gloves","Szpony Władcy Ognia","flames"]]},
+ {id:"royal", name:"Królewska Mennica", cost:6000, hue:45, symbol:"crown",
+  desc:"Czyste złoto i klejnoty korony. Korona Imperium czeka na właściciela.",
+  mults:[0.06,0.10,0.18,0.36,0.65,1.3,2.6,5,16],
+  items:[["pistol","Dukat","hex"],["smg","Grawerunek","circuit"],["shotgun","Heraldyka","stripes"],
+         ["rifle","Złoty Liść","camo"],["pistol","Klejnot Korony","shards"],["sniper","Królewski Dekret","stripes"],
+         ["rifle","Insygnia","hex"],["knife","Sztylet Dworu","shards"],["rifle","Korona Imperium","circuit"]]},
+ {id:"pirate", name:"Piracki Łup", cost:12000, hue:174, symbol:"anchor",
+  desc:"Zatopiony skarb, czarna bandera i hak kapitana. Najdroższa skrzynka w grze — dla prawdziwych rekinów biznesu.",
+  mults:[0.06,0.10,0.18,0.36,0.65,1.3,2.6,5,16],
+  items:[["pistol","Mapa Skarbów","camo"],["smg","Papuga Kapitana","splat"],["shotgun","Armata Pokładowa","hex"],
+         ["rifle","Czarna Bandera","stripes"],["axe","Kordelas","shards"],["sniper","Luneta Kapitana","stars"],
+         ["pistol","Złoty Dublon","hex"],["knife","Hak Kapitana","waves"],["rifle","Skarb Siedmiu Mórz","stars"]]}
+];
+CASES.forEach(function(c){
+  c.items = c.items.map(function(it,i){
+    return {caseId:c.id, idx:i, weapon:it[0], name:it[1], pattern:it[2],
+            rarity:RARITY_BY_IDX[i], weight:WEIGHTS[i],
+            value:Math.max(1,Math.round(c.cost*c.mults[i]))};
+  });
+});
+var CATALOG = [];
+CASES.forEach(function(c){ c.items.forEach(function(it){ CATALOG.push(it); }); });
+CATALOG.sort(function(a,b){ return a.value-b.value; });
+function caseById(id){ for(var i=0;i<CASES.length;i++) if(CASES[i].id===id) return CASES[i]; return CASES[0]; }
+function catalogItem(caseId,idx){ return caseById(caseId).items[idx]; }
+
+/* ================= STAN GRY ================= */
+var uidSeq = 1;
+var S = null;
+function freshState(){
+  return { coins:1500, inventory:[], level:1, xp:0,
+    clickPower:3, clickBuys:0, autoRate:0, autoBuys:0,
+    bonusReadyAt:0, achievements:{}, usedCodes:{}, shopBought:{}, infiniteCoins:false,
+    discovered:{}, upHistory:[], autoSell:{enabled:false, limit:1000},
+    effects:{saleUntil:0, clickUntil:0, luckUntil:0, mineUntil:0},
+    stats:{opened:0, spent:0, wonValue:0, sold:0, upgradesWon:0, upgradesLost:0,
+           clicks:0, bestName:"—", bestValue:0, mythics:0, legendaries:0,
+           battles:0, battlesWon:0, battlesLost:0, shopBuys:0,
+           upgradesWon4:0, bestUpgradeMult:0, golden:0, autoSold:0, autoSoldValue:0} };
+}
+function normalizeState(raw){
+  var base=freshState(), out=Object.assign(base, raw || {});
+  out.stats=Object.assign(base.stats, (raw && raw.stats) || {});
+  out.achievements=Object.assign({}, (raw && raw.achievements) || {});
+  out.usedCodes=Object.assign({}, (raw && raw.usedCodes) || {});
+  out.shopBought=Object.assign({}, (raw && raw.shopBought) || {});
+  out.effects=Object.assign(base.effects, (raw && raw.effects) || {});
+  if(!Array.isArray(out.inventory)) out.inventory=[];
+  if(typeof out.coins!=="number" || !isFinite(out.coins)) out.coins=base.coins;
+  out.infiniteCoins=!!out.infiniteCoins;
+  out.discovered=Object.assign({}, (raw && raw.discovered) || {});
+  out.inventory.forEach(function(it){
+    if(it && it.caseId) out.discovered[it.caseId+":"+it.idx]=true;
+  });
+  out.upHistory=Array.isArray(out.upHistory) ? out.upHistory.slice(0,8) : [];
+  out.autoSell=Object.assign({enabled:false,limit:1000}, (raw && raw.autoSell) || {});
+  out.autoSell.enabled=!!out.autoSell.enabled;
+  out.autoSell.limit=Math.max(0, Math.floor(+out.autoSell.limit) || 0);
+  return out;
+}
+S = freshState();
+var qty = 1, fastOpen = false, soundOn = true;
+var stakeUids = [], targetRef = null, spinning = false, upgrading = false;
+
+/* ================= POMOCNICZE ================= */
+var fmt = new Intl.NumberFormat("pl-PL");
+function n(x){ return fmt.format(Math.round(x)); }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function rand(a,b){ return a + Math.random()*(b-a); }
+function pickWeighted(list, wKey){
+  var total=0,i; for(i=0;i<list.length;i++) total+=list[i][wKey];
+  var r=Math.random()*total;
+  for(i=0;i<list.length;i++){ r-=list[i][wKey]; if(r<=0) return list[i]; }
+  return list[list.length-1];
+}
+function seedRand(seed){ var x=Math.sin(seed*127.1+311.7)*43758.5453; return x-Math.floor(x); }
+function effectActive(key){ return !!(S && S.effects && S.effects[key] > Date.now()); }
+function saleMultiplier(){ return effectActive("saleUntil") ? 2 : 1; }
+function clickMultiplier(){ return effectActive("clickUntil") ? 5 : 1; }
+function mineBonusPerSec(){ return effectActive("mineUntil") ? 10 : 0; }
+function effectiveSellValue(item){ return Math.round(item.value * saleMultiplier()); }
+function canAfford(amount){ return !!(S && (S.infiniteCoins || S.coins >= amount)); }
+function addCoins(amount){
+  if(S.infiniteCoins) S.coins=Math.max(S.coins,999999999);
+  else S.coins+=amount;
+}
+function spendCoins(amount){
+  if(S.infiniteCoins){ S.coins=Math.max(S.coins,999999999); return true; }
+  if(S.coins<amount) return false;
+  S.coins-=amount; return true;
+}
+function formatCountdown(until){
+  var sec=Math.max(0,Math.ceil((until-Date.now())/1000));
+  var min=Math.floor(sec/60); sec%=60;
+  return min+":"+(sec<10?"0":"")+sec;
+}
+function renderActiveEffects(){
+  var box=$("activeEffects"); if(!box || !S) return;
+  var chips=[];
+  if(S.infiniteCoins) chips.push("∞ nieskończone monety");
+  if(effectActive("saleUntil")) chips.push("Sprzedaż ×2 · "+formatCountdown(S.effects.saleUntil));
+  if(effectActive("clickUntil")) chips.push("Klikanie ×5 · "+formatCountdown(S.effects.clickUntil));
+  if(effectActive("luckUntil")) chips.push("Szczęście ×3 · "+formatCountdown(S.effects.luckUntil));
+  if(effectActive("mineUntil")) chips.push("Kopalnia +10/s · "+formatCountdown(S.effects.mineUntil));
+  box.innerHTML=chips.map(function(c){ return '<span class="effect-chip">'+esc(c)+'</span>'; }).join("");
+  box.classList.toggle("show",chips.length>0);
+}
+function toast(msg){
+  var t=document.createElement("div"); t.className="toast"; t.textContent=msg;
+  $("toasts").appendChild(t);
+  setTimeout(function(){ t.style.opacity="0"; t.style.transition="opacity .4s"; }, 2600);
+  setTimeout(function(){ t.remove(); }, 3100);
+}
+function confetti(colors){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var box=$("confetti");
+  for(var i=0;i<90;i++){
+    var p=document.createElement("i");
+    p.style.left=rand(0,100)+"%";
+    p.style.background=colors[i%colors.length];
+    box.appendChild(p);
+    var dx=rand(-160,160), rot=rand(-540,540), dur=rand(1600,3000);
+    p.animate([{transform:"translate(0,-20px) rotate(0deg)",opacity:1},
+               {transform:"translate("+dx+"px,"+(window.innerHeight+60)+"px) rotate("+rot+"deg)",opacity:.9}],
+              {duration:dur,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish=(function(el){return function(){el.remove();};})(p);
+  }
+}
+
+/* ================= DŹWIĘK ================= */
+var AC=null;
+function beep(freq,dur,type,vol,delay){
+  if(!soundOn) return;
+  try{
+    if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended") AC.resume();
+    var t=AC.currentTime+(delay||0);
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type=type||"sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.05,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function sndTick(){ beep(1400,0.03,"square",0.015); }
+function sndCoin(){ beep(990,0.09,"sine",0.05); beep(1320,0.14,"sine",0.05,0.07); }
+function sndWin(big){ [523,659,784,1047].forEach(function(f,i){ beep(f,0.22,"triangle",0.07,i*0.1); });
+  if(big) [1319,1568,2093].forEach(function(f,i){ beep(f,0.3,"triangle",0.07,0.45+i*0.12); }); }
+function sndLose(){ beep(330,0.25,"sawtooth",0.04); beep(220,0.4,"sawtooth",0.04,0.18); }
+
+/* ================= GRAFIKA BRONI (SVG) ================= */
+var SHAPES = {
+ rifle:'<polygon points="6,40 40,34 46,50 20,58 8,54"/><rect x="42" y="32" width="72" height="15" rx="3"/><rect x="112" y="30" width="46" height="13" rx="3"/><rect x="156" y="35" width="44" height="6" rx="2"/><rect x="198" y="31" width="13" height="14" rx="2"/><polygon points="74,47 90,47 85,74 70,72"/><polygon points="50,47 61,47 56,68 45,66"/><rect x="64" y="20" width="26" height="11" rx="5"/><rect x="74" y="29" width="6" height="5"/>',
+ smg:'<polygon points="14,38 44,34 48,48 24,54 14,50"/><rect x="46" y="31" width="58" height="16" rx="4"/><rect x="102" y="33" width="34" height="11" rx="3"/><rect x="134" y="30" width="42" height="15" rx="7"/><polygon points="66,47 80,47 78,76 64,76"/><polygon points="48,47 58,47 54,66 44,64"/><rect x="58" y="21" width="8" height="11" rx="2"/>',
+ pistol:'<rect x="52" y="26" width="104" height="16" rx="4"/><rect x="150" y="30" width="16" height="9" rx="2"/><rect x="60" y="18" width="10" height="9" rx="2"/><rect x="138" y="18" width="8" height="9" rx="2"/><polygon points="58,42 86,42 78,80 50,80"/><path d="M88 42 h34 v10 h-26 z" fill-rule="evenodd"/>',
+ shotgun:'<polygon points="6,42 38,36 44,52 18,60 8,56"/><rect x="40" y="34" width="56" height="15" rx="3"/><rect x="94" y="32" width="96" height="10" rx="4"/><rect x="104" y="44" width="44" height="12" rx="5"/><rect x="94" y="44" width="86" height="6" rx="3"/><polygon points="52,49 63,49 58,70 47,68"/>',
+ sniper:'<polygon points="4,42 36,36 42,52 16,60 6,56"/><rect x="38" y="34" width="58" height="14" rx="3"/><rect x="94" y="37" width="104" height="6" rx="3"/><rect x="196" y="33" width="15" height="14" rx="2"/><rect x="56" y="16" width="42" height="13" rx="6"/><rect x="70" y="27" width="6" height="8"/><rect x="86" y="27" width="6" height="8"/><polygon points="62,48 76,48 72,70 58,68"/><polygon points="44,48 54,48 50,66 40,64"/><path d="M150 43 l-12 30 h7 l10-24 l10 24 h7 l-12-30 z"/>',
+ knife:'<polygon points="86,58 196,10 208,16 120,66 96,70"/><polygon points="70,52 92,60 84,74 62,66"/><rect x="14" y="62" width="54" height="15" rx="7" transform="rotate(-14 41 69)"/><circle cx="24" cy="66" r="3.4"/><circle cx="44" cy="61" r="3.4"/>',
+ axe:'<rect x="96" y="8" width="13" height="78" rx="6" transform="rotate(24 102 47)"/><path d="M104 6 q52 -6 66 26 q-30 16 -58 8 q-14 -16 -8 -34 z"/><path d="M100 12 q-30 -8 -44 8 q18 14 40 8 z"/>',
+ gloves:'<path d="M38 84 V44 q0-10 9-10 q7 0 8 7 V30 q0-9 8-9 q8 0 8 9 v-3 q0-9 8-9 q8 0 8 9 v6 q0-8 8-8 q8 0 8 10 v22 q0 16 -12 24 l-8 6 H48 q-10 0 -10 -3 z"/><path d="M126 84 V48 q0-9 8-9 q7 0 8 6 V34 q0-8 8-8 q7 0 7 8 v-2 q0-8 8-8 q7 0 7 8 v5 q0-7 7-7 q8 0 8 9 v20 q0 14 -11 22 l-7 6 h-33 q-10 0 -10 -3 z"/><rect x="36" y="76" width="58" height="12" rx="4"/><rect x="124" y="76" width="58" height="12" rx="4"/>'
+};
+function patternSVG(kind, seed, dark){
+  var s="", i, x, y, r;
+  var ink = dark ? "rgba(10,14,24,.55)" : "rgba(255,255,255,.6)";
+  if(kind==="stripes"){ for(i=-3;i<9;i++) s+='<rect x="'+(i*34)+'" y="-20" width="13" height="140" fill="'+ink+'" transform="rotate(24 110 45)"/>'; }
+  else if(kind==="camo"){ for(i=0;i<16;i++){ x=seedRand(seed+i)*220; y=seedRand(seed+i+40)*90; r=9+seedRand(seed+i+80)*20;
+    s+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+(r*0.62)+'" fill="'+ink+'"/>'; } }
+  else if(kind==="circuit"){ for(i=0;i<9;i++){ x=seedRand(seed+i)*200; y=10+seedRand(seed+i+30)*70;
+    s+='<path d="M'+x+' '+y+' h'+(18+seedRand(seed+i+60)*40)+' v'+(seedRand(seed+i+90)*26-13)+'" stroke="'+ink+'" stroke-width="3" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="4" fill="'+ink+'"/>'; } }
+  else if(kind==="flames"){ for(i=0;i<7;i++){ x=i*34+seedRand(seed+i)*10;
+    s+='<path d="M'+x+' 92 q-12 -34 6 -52 q2 14 10 18 q-2 -22 12 -34 q16 26 8 46 q-6 16 -18 22 z" fill="'+ink+'"/>'; } }
+  else if(kind==="shards"){ for(i=0;i<14;i++){ x=seedRand(seed+i)*215; y=seedRand(seed+i+50)*85;
+    s+='<polygon points="'+x+','+y+' '+(x+16+seedRand(seed+i+9)*22)+','+(y+5)+' '+(x+6)+','+(y+15+seedRand(seed+i+19)*14)+'" fill="'+ink+'"/>'; } }
+  else if(kind==="stars"){ for(i=0;i<26;i++){ x=seedRand(seed+i)*220; y=seedRand(seed+i+70)*90; r=1.4+seedRand(seed+i+99)*2.6;
+    s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+ink+'"/>'; }
+    for(i=0;i<5;i++){ x=20+seedRand(seed+i+200)*180; y=12+seedRand(seed+i+240)*64;
+    s+='<path d="M'+x+' '+(y-8)+' l2.2 5.8 5.8 2.2 -5.8 2.2 -2.2 5.8 -2.2 -5.8 -5.8 -2.2 5.8 -2.2 z" fill="'+ink+'"/>'; } }
+  else if(kind==="waves"){ for(i=0;i<5;i++){ y=8+i*19;
+    s+='<path d="M-10 '+y+' q28 -16 55 0 t55 0 t55 0 t55 0 t55 0" stroke="'+ink+'" stroke-width="7" fill="none"/>'; } }
+  else if(kind==="hex"){ for(i=0;i<24;i++){ x=(i%8)*30+(Math.floor(i/8)%2)*15; y=8+Math.floor(i/8)*30;
+    s+='<polygon points="'+x+','+(y-11)+' '+(x+10)+','+(y-5)+' '+(x+10)+','+(y+6)+' '+x+','+(y+12)+' '+(x-10)+','+(y+6)+' '+(x-10)+','+(y-5)+'" fill="none" stroke="'+ink+'" stroke-width="3"/>'; } }
+  else { for(i=0;i<30;i++){ x=seedRand(seed+i)*220; y=seedRand(seed+i+33)*90; r=2+seedRand(seed+i+66)*8;
+    s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+ink+'"/>'; } }
+  return s;
+}
+var svgSeq = 0;
+function weaponSVG(item, seedExtra){
+  var c = caseById(item.caseId);
+  var hue = (c.hue + (item.idx-4)*16 + 360) % 360;
+  var hue2 = (hue + 55) % 360;
+  var rank = RARITIES[item.rarity].rank;
+  var sat = 55 + rank*10, light = 46 + rank*3;
+  var id = "g" + (++svgSeq);
+  var shape = SHAPES[item.weapon] || SHAPES.rifle;
+  var seed = (item.idx+1)*17 + c.hue + (seedExtra||0);
+  return '<svg viewBox="0 0 220 92" role="img" aria-label="'+esc(item.name)+'">'
+    + '<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1">'
+    + '<stop offset="0" stop-color="hsl('+hue+','+sat+'%,'+(light+16)+'%)"/>'
+    + '<stop offset=".55" stop-color="hsl('+hue+','+sat+'%,'+light+'%)"/>'
+    + '<stop offset="1" stop-color="hsl('+hue2+','+sat+'%,'+(light-12)+'%)"/></linearGradient>'
+    + '<clipPath id="c'+id+'"><g>'+shape+'</g></clipPath></defs>'
+    + '<g fill="url(#'+id+')" stroke="rgba(8,12,22,.65)" stroke-width="2" stroke-linejoin="round">'+shape+'</g>'
+    + '<g clip-path="url(#c'+id+')">'+patternSVG(item.pattern,seed,false)+patternSVG(item.pattern,seed+500,true)
+    + '<polygon points="30,-10 95,-10 40,102 -25,102" fill="rgba(255,255,255,.16)"/></g>'
+    + '<g fill="none" stroke="rgba(8,12,22,.5)" stroke-width="2" stroke-linejoin="round">'+shape+'</g></svg>';
+}
+var SYMBOLS = {
+  bolt:'<path d="M8 -26 L-12 6 H-1 L-8 26 L14 -8 H2 Z"/>',
+  sun:'<circle r="11"/><path d="M0 -24 v7 M0 17 v7 M-24 0 h7 M17 0 h7 M-17 -17 l5 5 M12 12 l5 5 M17 -17 l-5 5 M-12 12 l-5 5"/>',
+  snow:'<path d="M0 -25 V25 M-22 -13 L22 13 M22 -13 L-22 13 M0 -25 l-7 8 M0 -25 l7 8 M0 25 l-7 -8 M0 25 l7 -8"/>',
+  planet:'<circle r="13"/><ellipse rx="27" ry="8" transform="rotate(-18)"/>',
+  flame:'<path d="M0 -27 q16 16 13 32 q-2 13 -13 13 q-11 0 -13 -13 q-2 -10 5 -18 q1 7 6 9 q-3 -13 2 -23 z"/>',
+  crown:'<path d="M-24 16 L-28 -12 L-10 2 L0 -20 L10 2 L28 -12 L24 16 Z"/><rect x="-24" y="20" width="48" height="6" rx="3"/>',
+  anchor:'<circle cx="0" cy="-18" r="6" fill="none"/><path d="M0 -12 V22 M-13 -4 H13 M-20 8 q2 16 20 16 q18 0 20 -16 M-20 8 l-4 -9 M-20 8 l9 -3 M20 8 l4 -9 M20 8 l-9 -3" fill="none"/>'
+};
+function crateSVG(c){
+  var id = "crate" + c.id;
+  var h = c.hue, h2 = (h+50)%360;
+  return '<svg viewBox="0 0 220 168" role="img" aria-label="Skrzynka '+esc(c.name)+'">'
+   + '<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1">'
+   + '<stop offset="0" stop-color="hsl('+h+',62%,44%)"/><stop offset="1" stop-color="hsl('+h+',68%,26%)"/></linearGradient>'
+   + '<linearGradient id="'+id+'b" x1="0" y1="0" x2="0" y2="1">'
+   + '<stop offset="0" stop-color="hsl('+h2+',70%,56%)"/><stop offset="1" stop-color="hsl('+h2+',66%,38%)"/></linearGradient></defs>'
+   + '<ellipse cx="110" cy="156" rx="86" ry="10" fill="rgba(0,0,0,.28)"/>'
+   + '<polygon points="28,58 110,34 192,58 192,140 28,140" fill="url(#'+id+')" stroke="rgba(0,0,0,.4)" stroke-width="2"/>'
+   + '<polygon points="20,60 110,32 200,60 192,74 110,48 28,74" fill="url(#'+id+'b)" stroke="rgba(0,0,0,.4)" stroke-width="2" stroke-linejoin="round"/>'
+   + '<rect x="98" y="48" width="24" height="92" fill="rgba(0,0,0,.28)"/>'
+   + '<rect x="28" y="96" width="164" height="10" fill="rgba(0,0,0,.22)"/>'
+   + '<circle cx="110" cy="102" r="27" fill="hsl('+h+',45%,16%)" stroke="hsl('+h2+',85%,68%)" stroke-width="3"/>'
+   + '<g transform="translate(110 102) scale(.82)" fill="hsl('+h2+',90%,72%)" stroke="hsl('+h2+',90%,72%)" stroke-width="4" stroke-linecap="round" fill-opacity=".92">'+SYMBOLS[c.symbol]+'</g>'
+   + '<rect x="98" y="66" width="24" height="18" rx="4" fill="#f5c542" stroke="#92600a" stroke-width="2"/><circle cx="110" cy="75" r="4" fill="#92600a"/>'
+   + '</svg>';
+}
+
+/* ================= EKONOMIA / POZIOM / OSIĄGNIĘCIA ================= */
+function invValue(){ return S.inventory.reduce(function(a,it){return a+it.value;},0); }
+function xpNeed(lvl){ return 100 + (lvl-1)*80; }
+function gainXP(amount){
+  S.xp += amount;
+  while(S.xp >= xpNeed(S.level)){
+    S.xp -= xpNeed(S.level); S.level++;
+    var reward = 150 * S.level;
+    addCoins(reward);
+    toast("Poziom " + S.level + "! Nagroda: +" + n(reward) + " monet");
+    sndWin(false); confetti(["#38bdf8","#f59e0b","#c084fc","#4ade80"]);
+  }
+}
+var ACHIEVEMENTS = [
+ {id:"first",  t:"Pierwsza skrzynka", d:"Otwórz pierwszą skrzynkę", rw:100,  test:function(){return S.stats.opened>=1;}},
+ {id:"open25", t:"Kolekcjoner", d:"Otwórz 25 skrzynek", rw:500, test:function(){return S.stats.opened>=25;}},
+ {id:"open100",t:"Łowca skinów", d:"Otwórz 100 skrzynek", rw:2000, test:function(){return S.stats.opened>=100;}},
+ {id:"legend", t:"Legenda!", d:"Wylosuj legendarny lub mityczny skin", rw:750, test:function(){return S.stats.legendaries+S.stats.mythics>=1;}},
+ {id:"mythic", t:"Mityczny łup", d:"Wylosuj mityczny skin", rw:2500, test:function(){return S.stats.mythics>=1;}},
+ {id:"inv10k", t:"Bogaty ekwipunek", d:"Ekwipunek wart 10 000 monet", rw:1000, test:function(){return invValue()>=10000;}},
+ {id:"inv100k",t:"Skarbiec", d:"Ekwipunek wart 100 000 monet", rw:10000, test:function(){return invValue()>=100000;}},
+ {id:"upwin",  t:"Ryzykant", d:"Wygraj w upgraderze", rw:400, test:function(){return S.stats.upgradesWon>=1;}},
+ {id:"battle", t:"Pogromca botów", d:"Wygraj walkę na skrzynki z botem", rw:600, test:function(){return S.stats.battlesWon>=1;}},
+ {id:"shop",   t:"Łowca okazji", d:"Kup skin w rotującym sklepie", rw:300, test:function(){return S.stats.shopBuys>=1;}},
+ {id:"clicks", t:"Szybkie palce", d:"Kliknij monetę 100 razy", rw:300, test:function(){return S.stats.clicks>=100;}},
+ {id:"rich",   t:"Magnat", d:"Miej 20 000 monet na koncie", rw:2000, test:function(){return S.infiniteCoins || S.coins>=20000;}},
+ {id:"up4",    t:"Czwórka do boju", d:"Wygraj w upgraderze, stawiając 4 skiny naraz", rw:1500, test:function(){return (S.stats.upgradesWon4||0)>=1;}},
+ {id:"bigjump",t:"Wielki skok", d:"Wygraj w upgraderze przy mnożniku ×5 lub większym", rw:2000, test:function(){return (S.stats.bestUpgradeMult||0)>=5;}},
+ {id:"golden", t:"Złota moneta", d:"Złap złotą monetę, gdy pojawi się na ekranie", rw:500, test:function(){return (S.stats.golden||0)>=1;}},
+ {id:"museum", t:"Muzeum skinów", d:"Odkryj 25 różnych skinów", rw:1500, test:function(){return Object.keys(S.discovered||{}).length>=25;}},
+ {id:"autosell",t:"Porządek w ekwipunku", d:"Sprzedaj 10 duplikatów automatycznie (Indeks)", rw:500, test:function(){return (S.stats.autoSold||0)>=10;}},
+ {id:"fullcase",t:"Kompletna kolekcja", d:"Odkryj wszystkie 9 skinów z jednej skrzynki", rw:3000, test:function(){
+   return CASES.some(function(c){ return c.items.every(function(it){ return S.discovered && S.discovered[c.id+":"+it.idx]; }); }); }}
+];
+function checkAchievements(){
+  ACHIEVEMENTS.forEach(function(a){
+    if(!S.achievements[a.id] && a.test()){
+      S.achievements[a.id]=true; addCoins(a.rw);
+      toast("Osiągnięcie: " + a.t + " (+" + n(a.rw) + " monet)");
+      sndCoin();
+    }
+  });
+}
+function renderHUD(pop){
+  $("hudCoins").textContent = S.infiniteCoins ? "∞" : n(S.coins);
+  renderActiveEffects();
+  $("hudInv").textContent = n(invValue());
+  $("hudLevel").textContent = S.level;
+  $("hudXp").style.width = Math.min(100, S.xp/xpNeed(S.level)*100) + "%";
+  var badge=$("invBadge");
+  badge.hidden = S.inventory.length===0;
+  badge.textContent = S.inventory.length;
+  if(pop){ var el=$("coinStat"); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+}
+function afterChange(pop){
+  checkAchievements(); renderHUD(pop); renderCaseButtons();
+  if(typeof scheduleCloudSave==="function") scheduleCloudSave(1200);
+  if($("view-inventory").classList.contains("active")) renderInventory();
+  if($("view-earn").classList.contains("active")) renderEarn();
+  if($("view-upgrader").classList.contains("active")) renderUpgrader();
+  if($("view-shop") && $("view-shop").classList.contains("active") && typeof renderShop==="function") renderShop();
+  if($("view-battle") && $("view-battle").classList.contains("active") && typeof renderBattle==="function") renderBattle();
+  if($("view-index") && $("view-index").classList.contains("active") && typeof renderIndex==="function") renderIndex();
+  if(typeof renderCollection==="function") renderCollection();
+}
+
+/* ================= LOSOWANIE ================= */
+function weightedCaseItems(c){
+  if(!effectActive("luckUntil")) return c.items;
+  return c.items.map(function(it){
+    var copy=Object.assign({},it);
+    if(RARITIES[it.rarity].rank>=2) copy.weight=it.weight*3;
+    return copy;
+  });
+}
+function makeItem(c, base){
+  var cond = pickWeighted(CONDITIONS, "w");
+  var licznik = Math.random() < 0.10;
+  var value = Math.max(1, Math.round(base.value * cond.mult * (licznik ? 1.5 : 1)));
+  return { uid: uidSeq++, caseId: c.id, idx: base.idx, name: base.name, weapon: base.weapon,
+           pattern: base.pattern, rarity: base.rarity, baseValue: base.value, value: value,
+           condition: cond.short, conditionName: cond.name,
+           float: +(cond.float[0] + Math.random()*(cond.float[1]-cond.float[0])).toFixed(3),
+           licznik: licznik, counter: licznik ? Math.floor(rand(0,9999)) : 0,
+           patternNo: Math.floor(rand(1,1000)), ts: Date.now() };
+}
+function rollItem(c){
+  return makeItem(c, pickWeighted(weightedCaseItems(c), "weight"));
+}
+function grantItem(it, opts){
+  if(!S.discovered) S.discovered={};
+  var isDuplicate=S.inventory.some(function(x){ return x.caseId===it.caseId && x.idx===it.idx; });
+  S.discovered[it.caseId+":"+it.idx]=true;
+  if(it.value > S.stats.bestValue){ S.stats.bestValue = it.value; S.stats.bestName = it.name; }
+  if(it.rarity==="mythic") S.stats.mythics++;
+  if(it.rarity==="legendary") S.stats.legendaries++;
+  var cfg=S.autoSell || {};
+  if(!(opts && opts.keep) && cfg.enabled && isDuplicate && it.value <= (cfg.limit || 0)){
+    var sellValue=effectiveSellValue(it);
+    it.autoSold=true; it.autoSellValue=sellValue;
+    addCoins(sellValue); S.stats.sold+=sellValue;
+    S.stats.autoSold=(S.stats.autoSold||0)+1;
+    S.stats.autoSoldValue=(S.stats.autoSoldValue||0)+sellValue;
+    return it;
+  }
+  S.inventory.push(it);
+  return it;
+}
+
+/* ================= SKRZYNKI: WIDOK ================= */
+function oddsBar(c){
+  var sums={}; c.items.forEach(function(it){ sums[it.rarity]=(sums[it.rarity]||0)+it.weight; });
+  return ["common","rare","epic","legendary","mythic"].map(function(r){
+    return '<i style="width:'+sums[r]+'%;background:'+RARITIES[r].hex+'" title="'+RARITIES[r].name+': '+sums[r]+'%"></i>';
+  }).join("");
+}
+function renderCases(){
+  $("caseGrid").innerHTML = CASES.map(function(c){
+    var jackpot = c.items[8];
+    var rows = c.items.slice().reverse().map(function(it){
+      return '<div class="content-row" style="--rc:'+RARITIES[it.rarity].color+'">'
+        + '<div class="thumb">'+weaponSVG(it)+'</div>'
+        + '<div><div class="nm">'+esc(it.name)+' <span class="disc-badge" data-disc="'+c.id+':'+it.idx+'"></span></div><div class="meta" style="color:'+RARITIES[it.rarity].color+';font-weight:700">'
+        + RARITIES[it.rarity].name+'</div></div>'
+        + '<div class="pr">'+n(it.value)+'<small>szansa '+String(it.weight).replace(".",",")+'%</small></div></div>';
+    }).join("");
+    return '<article class="case-card">'
+      + '<div class="case-art" style="--glow:hsla('+c.hue+',85%,55%,.4);background:linear-gradient(180deg,hsl('+c.hue+',45%,17%),hsl('+c.hue+',50%,10%))">'+crateSVG(c)+'</div>'
+      + '<div class="case-body"><h3>'+esc(c.name)+'</h3><p class="desc">'+esc(c.desc)+'</p>'
+      + (c.id==="dragon" ? '<div style="text-align:right"><span class="hidden-code" aria-hidden="true">SMOCZY-DAR</span></div>' : '')
+      + '<div class="odds">'+oddsBar(c)+'</div>'
+      + '<div class="odds-lab"><span>Pospolite 65%</span><span>Mityczne 1,5%</span></div>'
+      + '<div style="font-size:.93rem;color:var(--muted)">Główna wygrana: <b style="color:'+RARITIES.mythic.color+'">'
+      + esc(jackpot.name)+'</b> · <b style="color:var(--gold)">'+n(jackpot.value)+'</b> monet</div>'
+      + '<div class="collection-line" data-collection="'+c.id+'"></div>'
+      + '<div class="contents" id="contents-'+c.id+'">'+rows
+      + '<div style="font-size:.8rem;color:var(--muted);padding:2px 4px">Wartości bazowe. Stan przedmiotu i licznik mogą podnieść cenę nawet o ~95%.</div></div>'
+      + '<div class="case-foot"><button class="btn ghost" data-contents="'+c.id+'">Zawartość</button>'
+      + '<button class="btn" data-open="'+c.id+'">Otwórz · '+n(c.cost*qty)+'</button></div>'
+      + '</div></article>';
+  }).join("");
+  document.querySelectorAll("[data-contents]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var el=$("contents-"+b.getAttribute("data-contents"));
+      el.classList.toggle("open");
+      b.textContent = el.classList.contains("open") ? "Ukryj" : "Zawartość";
+    });
+  });
+  document.querySelectorAll("[data-open]").forEach(function(b){
+    b.addEventListener("click",function(){ openCases(b.getAttribute("data-open")); });
+  });
+  renderCaseButtons();
+  renderCollection();
+}
+function renderCollection(){
+  CASES.forEach(function(c){
+    var found=c.items.filter(function(it){ return S.discovered && S.discovered[c.id+":"+it.idx]; }).length;
+    document.querySelectorAll('[data-collection="'+c.id+'"]').forEach(function(el){
+      el.textContent="Kolekcja z tej skrzynki: "+found+"/9"+(found===9 ? " · komplet!" : "");
+    });
+  });
+  document.querySelectorAll("[data-disc]").forEach(function(el){
+    var on=!!(S.discovered && S.discovered[el.getAttribute("data-disc")]);
+    el.textContent=on ? "✓ odkryty" : "nieodkryty";
+    el.classList.toggle("on",on);
+  });
+}
+function renderCaseButtons(){
+  document.querySelectorAll("[data-open]").forEach(function(b){
+    var c=caseById(b.getAttribute("data-open"));
+    b.textContent = "Otwórz" + (qty>1 ? " ×"+qty : "") + " · " + n(c.cost*qty);
+    b.disabled = !canAfford(c.cost*qty);
+  });
+}
+
+/* ================= OTWIERANIE: RULETKA ================= */
+function openCases(caseId){
+  if(spinning) return;
+  var c=caseById(caseId), total=c.cost*qty;
+  if(!canAfford(total)){
+    toast("Brakuje Ci " + n(total-S.coins) + " monet. Zajrzyj do zakładki Zarabiaj!");
+    sndLose(); return;
+  }
+  spendCoins(total);
+  S.stats.opened += qty; S.stats.spent += total;
+  var wins=[];
+  for(var i=0;i<qty;i++){ var it=rollItem(c); grantItem(it); wins.push(it); S.stats.wonValue+=it.value; }
+  gainXP(Math.max(5,Math.round(c.cost/10))*qty);
+  renderHUD(true);
+  showRoulette(c,wins,total);
+}
+function stripHTML(c,win){
+  var cells=[], WIN_AT=42, TOTAL=52;
+  for(var i=0;i<TOTAL;i++){
+    var it = (i===WIN_AT) ? win : (function(){ var b=pickWeighted(weightedCaseItems(c),"weight");
+      return {caseId:c.id,idx:b.idx,name:b.name,weapon:b.weapon,pattern:b.pattern,rarity:b.rarity,value:b.value}; })();
+    cells.push('<div class="cell'+(i===WIN_AT?" winner-cell":"")+'" style="--rc:'+RARITIES[it.rarity].hex+'">'
+      + weaponSVG(it,i) + '<div class="nm">'+esc(it.name)+'</div>'
+      + '<div class="pr">'+n(it.value)+'</div></div>');
+  }
+  return {html:cells.join(""), winAt:WIN_AT};
+}
+function showRoulette(c,wins,totalCost){
+  spinning=true;
+  var strips = wins.map(function(w,i){
+    return '<div class="strip-wrap"><div class="marker"></div><div class="strip" id="strip'+i+'"></div></div>';
+  }).join("");
+  $("modalBox").innerHTML =
+    '<h2>'+esc(c.name)+'</h2><p class="sub">Losowanie' + (wins.length>1 ? " ×"+wins.length : "") + '… trzymaj kciuki!</p>'
+    + strips + '<div id="openResult"></div>';
+  $("overlay").classList.add("open");
+  var duration = fastOpen ? 900 : 5200;
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) duration=600;
+  var done=0;
+  wins.forEach(function(win,i){
+    var strip=$("strip"+i), data=stripHTML(c,win);
+    strip.innerHTML=data.html;
+    var cellW=strip.children[0].offsetWidth;
+    var viewW=strip.parentElement.clientWidth;
+    var jitter=rand(-cellW*0.32,cellW*0.32);
+    var target=-(data.winAt*cellW + cellW/2 - viewW/2 + jitter);
+    var lastCell=0, startT=null;
+    function ticks(ts){
+      if(!startT) startT=ts;
+      var p=Math.min(1,(ts-startT)/duration);
+      var eased=1-Math.pow(1-p,4);
+      var cellIdx=Math.floor((-target*eased + viewW/2)/cellW);
+      if(cellIdx!==lastCell){ lastCell=cellIdx; if(p<0.98) sndTick(); }
+      if(p<1) requestAnimationFrame(ticks);
+    }
+    requestAnimationFrame(function(){
+      strip.style.transition="transform "+duration+"ms cubic-bezier(.12,.75,.08,1)";
+      strip.style.transform="translateX("+target+"px)";
+      requestAnimationFrame(ticks);
+    });
+    setTimeout(function(){
+      var wc=strip.querySelector(".winner-cell"); if(wc) wc.classList.add("winner");
+      done++;
+      if(done===wins.length) finishOpen(c,wins,totalCost);
+    }, duration+120);
+  });
+}
+function finishOpen(c,wins,totalCost){
+  spinning=false;
+  var total=wins.reduce(function(a,w){return a+w.value;},0);
+  var keptWins=wins.filter(function(w){ return !w.autoSold; });
+  var autoWins=wins.filter(function(w){ return w.autoSold; });
+  var autoTotal=autoWins.reduce(function(a,w){return a+(w.autoSellValue||0);},0);
+  var sellTotal=keptWins.reduce(function(a,w){return a+effectiveSellValue(w);},0);
+  var profit=total-totalCost;
+  var best=wins.slice().sort(function(a,b){return b.value-a.value;})[0];
+  var big = best.rarity==="mythic" || best.rarity==="legendary";
+  sndWin(big);
+  if(big || profit>totalCost) confetti(["#f59e0b","#fb4d7d","#38bdf8","#c084fc","#4ade80"]);
+  var list=wins.map(function(w){
+    return '<div class="content-row" style="--rc:'+RARITIES[w.rarity].color+'"><div class="thumb">'+weaponSVG(w,w.patternNo)+'</div>'
+      + '<div><div class="nm">'+esc(w.name)+(w.licznik?' <span class="pill licznik">LICZNIK</span>':'')
+      + (w.autoSold?' <span class="pill autosold">DUPLIKAT · AUTO-SPRZEDANY +'+n(w.autoSellValue)+'</span>':'')+'</div>'
+      + '<div class="meta"><span style="color:'+RARITIES[w.rarity].color+';font-weight:700">'+RARITIES[w.rarity].name+'</span> · '
+      + esc(w.conditionName)+' ('+w.float.toFixed(3)+') · wzór #'+w.patternNo+'</div></div>'
+      + '<div class="pr">'+n(w.value)+'</div></div>';
+  }).join("");
+  $("openResult").innerHTML =
+    '<div class="result-box"><div class="total">Wartość łupu: <span style="color:var(--gold)">'+n(total)+'</span> monet</div>'
+    + '<div class="'+(profit>=0?"profit-pos":"profit-neg")+'" style="font-weight:800">'
+    + (profit>=0 ? "Zysk +" : "Strata ") + n(profit) + ' monet</div>'
+    + (autoWins.length ? '<div style="color:var(--good);font-weight:800">Auto-sprzedaż duplikatów: '
+        + autoWins.length + ' szt. · +' + n(autoTotal) + ' monet już na koncie</div>' : '')
+    + '</div>'
+    + '<div style="display:flex;flex-direction:column;gap:6px;margin-top:12px">'+list+'</div>'
+    + '<div class="modal-actions">'
+    + '<button class="btn ghost" id="sellWinsBtn"'+(keptWins.length?'':' disabled')+'>'
+    + (keptWins.length ? 'Sprzedaj łup za '+n(sellTotal)+(saleMultiplier()>1?' (×2)':'') : 'Cały łup sprzedany automatycznie')
+    + '</button>'
+    + '<button class="btn" id="keepWinsBtn">Zachowaj</button>'
+    + '<button class="btn ghost" id="againBtn">Otwórz jeszcze raz</button></div>';
+  $("keepWinsBtn").addEventListener("click",function(){ closeModal(); afterChange(); });
+  $("sellWinsBtn").addEventListener("click",function(){
+    var uids=keptWins.map(function(w){return w.uid;});
+    S.inventory=S.inventory.filter(function(it){ return uids.indexOf(it.uid)===-1; });
+    addCoins(sellTotal); S.stats.sold+=sellTotal; sndCoin();
+    toast("Sprzedano łup za " + n(sellTotal) + " monet");
+    closeModal(); afterChange(true);
+  });
+  $("againBtn").addEventListener("click",function(){ closeModal(); afterChange(); openCases(c.id); });
+  afterChange();
+}
+function closeModal(){ if(!spinning && !upgrading) $("overlay").classList.remove("open"); }
+$("overlay").addEventListener("click",function(e){ if(e.target===$("overlay")) closeModal(); });
+
+/* ================= EKWIPUNEK ================= */
+var LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function itemCard(it){
+  var r=RARITIES[it.rarity];
+  var inStake=stakeUids.indexOf(it.uid)!==-1;
+  return '<article class="item-card" style="--rc:'+r.color+'">'
+    + '<div class="item-art">'+weaponSVG(it,it.patternNo)
+    + '<button class="lock-btn'+(it.locked?" on":"")+'" data-lock="'+it.uid+'" aria-pressed="'+(it.locked?"true":"false")+'" '
+    + 'aria-label="'+(it.locked?"Odblokuj skin ":"Zablokuj skin ")+esc(it.name)+'" title="'+(it.locked?"Skin zablokowany — kliknij, aby odblokować":"Zablokuj, aby chronić przed sprzedażą")+'">'+LOCK_SVG+'</button></div>'
+    + '<div class="item-body"><div class="rar">'+r.name+'</div>'
+    + '<div class="nm">'+esc(it.name)+(it.licznik?' <span class="pill licznik">LICZNIK '+n(it.counter)+'</span>':'')
+    + (it.locked?' <span class="pill cond">ZABLOKOWANY</span>':'')+'</div>'
+    + '<div class="meta">'+esc(it.conditionName)+' · float '+it.float.toFixed(3)+'<br>wzór #'+it.patternNo+' · z: '+esc(caseById(it.caseId).name)+'</div>'
+    + '<div class="price">'+n(effectiveSellValue(it))+' monet'
+    + (saleMultiplier()>1 ? ' <span class="price-boost">sprzedaż ×2</span>' : '') + '</div>'
+    + '<div class="item-actions"><button class="btn small" data-sell="'+it.uid+'"'+(it.locked?" disabled":"")+'>'
+    + (it.locked?"Zablokowany":"Sprzedaj")+'</button>'
+    + '<button class="btn '+(inStake?"":"ghost ")+'small" data-up="'+it.uid+'"'+(it.locked?" disabled":"")+'>'
+    + (inStake?"Usuń z upgradera":"Do upgradera")+'</button></div>'
+    + '</div></article>';
+}
+function renderInventory(){
+  var area=$("invArea");
+  var sort=$("invSort").value, filter=$("invFilter").value;
+  var list=S.inventory.filter(function(it){ return filter==="all" || it.rarity===filter; });
+  list=list.slice().sort(function(a,b){
+    if(sort==="value-asc") return a.value-b.value;
+    if(sort==="new") return b.ts-a.ts || b.uid-a.uid;
+    if(sort==="rarity") return RARITIES[b.rarity].rank-RARITIES[a.rarity].rank || b.value-a.value;
+    return b.value-a.value;
+  });
+  var unlocked=S.inventory.filter(function(it){ return !it.locked; });
+  var lockedCount=S.inventory.length-unlocked.length;
+  var unlockedCommons=unlocked.filter(function(it){return it.rarity==="common";});
+  $("sellAllBtn").disabled = unlocked.length===0;
+  $("sellCommonsBtn").disabled = unlockedCommons.length===0;
+  var allSellTotal=unlocked.reduce(function(a,it){return a+effectiveSellValue(it);},0);
+  var commonSellTotal=unlockedCommons.reduce(function(a,it){return a+effectiveSellValue(it);},0);
+  $("sellAllBtn").textContent=(lockedCount ? "Sprzedaj odblokowane" : "Sprzedaj wszystko")+" · "+n(allSellTotal);
+  $("sellCommonsBtn").textContent="Sprzedaj pospolite · "+n(commonSellTotal);
+  var summary=$("collectionSummary");
+  if(summary){
+    summary.textContent="Odkryte skiny: "+Object.keys(S.discovered||{}).length+"/"+CATALOG.length
+      +(lockedCount ? " · zablokowane: "+lockedCount : "")
+      +(stakeUids.length ? " · w upgraderze: "+stakeUids.length+"/4" : "");
+  }
+  if(S.inventory.length===0){
+    area.innerHTML='<div class="empty"><h3>Ekwipunek jest pusty</h3>'
+      + '<p>Otwórz skrzynkę, a wylosowane skiny pojawią się tutaj.</p>'
+      + '<button class="btn" id="emptyGo">Przejdź do skrzynek</button></div>';
+    $("emptyGo").addEventListener("click",function(){ showTab("cases"); });
+    return;
+  }
+  if(list.length===0){
+    area.innerHTML='<div class="empty"><h3>Brak skinów o tej rzadkości</h3><p>Zmień filtr albo otwórz kolejną skrzynkę.</p></div>';
+    return;
+  }
+  area.innerHTML='<div class="inv-grid">'+list.map(itemCard).join("")+'</div>';
+  area.querySelectorAll("[data-sell]").forEach(function(b){
+    b.addEventListener("click",function(){ sellItem(+b.getAttribute("data-sell")); });
+  });
+  area.querySelectorAll("[data-lock]").forEach(function(b){
+    b.addEventListener("click",function(){ toggleLock(+b.getAttribute("data-lock")); });
+  });
+  area.querySelectorAll("[data-up]").forEach(function(b){
+    b.addEventListener("click",function(){ toggleStakeFromInventory(+b.getAttribute("data-up")); });
+  });
+}
+function toggleLock(uid){
+  var it=S.inventory.find(function(x){return x.uid===uid;});
+  if(!it) return;
+  it.locked=!it.locked;
+  if(it.locked && stakeUids.indexOf(uid)!==-1){
+    stakeUids=stakeUids.filter(function(x){return x!==uid;});
+    toast("„"+it.name+"” zablokowany i usunięty z upgradera.");
+  }else{
+    toast(it.locked ? "„"+it.name+"” zablokowany — nie sprzedasz go przypadkiem."
+                    : "„"+it.name+"” odblokowany.");
+  }
+  beep(it.locked?660:990,0.1,"sine",0.045);
+  afterChange(false);
+}
+function toggleStakeFromInventory(uid){
+  var it=S.inventory.find(function(x){return x.uid===uid;});
+  if(!it || it.locked || upgrading) return;
+  if(stakeUids.indexOf(uid)!==-1){
+    setStake(stakeUids.filter(function(x){return x!==uid;}));
+    toast("Usunięto z upgradera ("+stakeUids.length+"/4).");
+  }else if(stakeUids.length>=MAX_STAKE){
+    toast("Upgrader mieści maksymalnie 4 skiny. Usuń któryś, aby dodać inny.");
+    sndLose(); return;
+  }else{
+    stakeUids.push(uid);
+    if(targetRef && targetRef.value<=stakeTotal()) targetRef=null;
+    toast("Dodano do upgradera ("+stakeUids.length+"/4) · suma stawki "+n(stakeTotal())+" monet. "
+      +(stakeUids.length<MAX_STAKE ? "Możesz dodać jeszcze "+(MAX_STAKE-stakeUids.length)+"." : "Stawka pełna — wybierz cel w zakładce Upgrader!"));
+    beep(880,0.1,"sine",0.045);
+  }
+  afterChange(false);
+}
+function sellItem(uid){
+  var i=S.inventory.findIndex(function(it){return it.uid===uid;});
+  if(i===-1) return;
+  if(S.inventory[i].locked){ toast("Ten skin jest zablokowany. Odblokuj go kłódką, aby sprzedać."); return; }
+  var it=S.inventory.splice(i,1)[0];
+  var sellValue=effectiveSellValue(it);
+  stakeUids=stakeUids.filter(function(x){return x!==uid;});
+  addCoins(sellValue); S.stats.sold+=sellValue; sndCoin();
+  toast("Sprzedano „" + it.name + "” za " + n(sellValue) + " monet");
+  afterChange(true);
+}
+function sellMany(pred,label){
+  var sold=S.inventory.filter(function(it){ return pred(it) && !it.locked; });
+  if(!sold.length) return;
+  var total=sold.reduce(function(a,it){return a+effectiveSellValue(it);},0);
+  S.inventory=S.inventory.filter(function(it){ return !(pred(it) && !it.locked); });
+  pruneStake();
+  addCoins(total); S.stats.sold+=total; sndCoin();
+  toast(label + ": " + sold.length + " skinów za " + n(total) + " monet");
+  afterChange(true);
+}
+$("sellAllBtn").addEventListener("click",function(){ sellMany(function(){return true;},"Sprzedano odblokowane"); });
+$("sellCommonsBtn").addEventListener("click",function(){ sellMany(function(it){return it.rarity==="common";},"Sprzedano pospolite"); });
+$("invSort").addEventListener("change",renderInventory);
+$("invFilter").addEventListener("change",renderInventory);
+
+/* ================= UPGRADER (1–4 skiny) ================= */
+var MAX_STAKE=4;
+function stakeItems(){
+  return stakeUids.map(function(uid){
+    return S.inventory.find(function(it){return it.uid===uid;});
+  }).filter(function(it){ return !!it; });
+}
+function stakeTotal(){ return stakeItems().reduce(function(a,it){return a+it.value;},0); }
+function pruneStake(){
+  stakeUids=stakeUids.filter(function(uid){
+    var it=S.inventory.find(function(x){return x.uid===uid;});
+    return !!it && !it.locked;
+  }).slice(0,MAX_STAKE);
+}
+function setStake(uids){
+  stakeUids=uids.slice(0,MAX_STAKE);
+  pruneStake();
+  if(targetRef && targetRef.value<=stakeTotal()) targetRef=null;
+}
+function fmtPct(ch){ return (Math.round(ch*10)/10).toString().replace(".",",")+"%"; }
+function skinsWord(count){ return count===1 ? "skin" : "skiny"; }
+function upChance(){
+  var total=stakeTotal();
+  if(!total || !targetRef || targetRef.value<=total) return null;
+  return Math.min(85, total/targetRef.value*95);
+}
+function slotHTML(kind){
+  if(kind==="stake"){
+    var items=stakeItems(), total=stakeTotal();
+    var cells=items.map(function(it){
+      return '<span class="stake-mini" style="--rc:'+RARITIES[it.rarity].color+'">'
+        + weaponSVG(it,it.patternNo)
+        + '<button type="button" class="stake-remove" data-remove-stake="'+it.uid+'" '
+        + 'aria-label="Usuń '+esc(it.name)+' ze stawki" title="Usuń ze stawki">×</button>'
+        + '<span class="nm">'+esc(it.name)+'</span>'
+        + '<span class="pr">'+n(it.value)+' monet</span></span>';
+    }).join("");
+    for(var i=items.length;i<MAX_STAKE;i++){
+      cells+='<span class="stake-mini empty-cell"><span class="plus">＋</span><span class="hint">wolne miejsce</span></span>';
+    }
+    return '<span class="lab">Twoje skiny ('+items.length+'/'+MAX_STAKE+')</span>'
+      + '<span class="stake-grid">'+cells+'</span>'
+      + (items.length
+          ? '<span class="price">Suma stawki: '+n(total)+' monet</span>'
+            + '<span class="hint">Kliknij, aby dodać lub zmienić skiny (maks. 4). Krzyżyk usuwa pojedynczy skin.</span>'
+          : '<span class="hint">Kliknij, aby wybrać od 1 do 4 skinów z ekwipunku</span>');
+  }
+  if(!targetRef) return '<span class="lab">Cel</span><span class="hint" style="font-size:2.2rem">＋</span><span class="hint">Kliknij, aby wybrać droższy skin</span>';
+  var t=targetRef;
+  return '<span class="lab">Cel</span>'+weaponSVG(t)
+    + '<span class="nm">'+esc(t.name)+'</span>'
+    + '<span style="color:'+RARITIES[t.rarity].color+';font-weight:800">'+RARITIES[t.rarity].name+' · z: '+esc(caseById(t.caseId).name)+'</span>'
+    + '<span class="price">'+n(t.value)+' monet</span><span class="hint">Kliknij, aby zmienić</span>';
+}
+function renderUpHistory(){
+  var box=$("upHistory"); if(!box) return;
+  var hist=S.upHistory||[];
+  if(!hist.length){ box.innerHTML=""; return; }
+  box.innerHTML='<div class="panel up-history"><h2>Ostatnie próby</h2>'
+    + hist.map(function(h){
+        return '<div class="hist-row"><span class="res '+(h.win?"win":"lose")+'">'
+          + (h.win?"✓ WYGRANA":"✗ PRZEGRANA")+'</span>'
+          + '<span>'+h.count+' '+skinsWord(h.count)+' ('+n(h.stakeTotal)+' monet) → '
+          + esc(h.targetName)+' ('+n(h.targetValue)+' monet)</span>'
+          + '<span class="hist-chance">szansa '+fmtPct(h.chance)+'</span></div>';
+      }).join("")
+    + '</div>';
+}
+function renderUpgrader(){
+  pruneStake();
+  var items=stakeItems(), total=stakeTotal();
+  var ss=$("stakeSlot"), ts=$("targetSlot");
+  ss.innerHTML=slotHTML("stake"); ts.innerHTML=slotHTML("target");
+  ss.classList.toggle("filled",items.length>0); ts.classList.toggle("filled",!!targetRef);
+  if(items.length){
+    var top=items.slice().sort(function(a,b){return RARITIES[b.rarity].rank-RARITIES[a.rarity].rank;})[0];
+    ss.style.setProperty("--rc",RARITIES[top.rarity].color);
+  }
+  if(targetRef) ts.style.setProperty("--rc",RARITIES[targetRef.rarity].color);
+  var ch=upChance();
+  $("wheel").style.background = ch===null
+    ? "conic-gradient(var(--panel2) 0deg,var(--panel2) 360deg)"
+    : "conic-gradient(var(--good) 0deg "+(ch*3.6)+"deg, color-mix(in srgb,var(--bad) 55%,var(--panel2)) "+(ch*3.6)+"deg 360deg)";
+  $("upPct").textContent = ch===null ? "—" : fmtPct(ch);
+  $("upMult").textContent = (total&&targetRef)
+    ? "mnożnik ×"+(Math.round(targetRef.value/total*100)/100).toString().replace(".",",")
+    : (items.length ? "wybierz cel" : "wybierz skiny");
+  $("upgradeBtn").disabled = ch===null || upgrading;
+  $("upgradeBtn").textContent = items.length>1 ? "Ulepsz "+items.length+" skiny!" : "Ulepsz!";
+  var hasUnlocked=S.inventory.some(function(it){ return !it.locked; });
+  $("stakeTopBtn").disabled = upgrading || !hasUnlocked;
+  $("stakeCheapBtn").disabled = upgrading || !hasUnlocked;
+  $("stakeClearBtn").disabled = upgrading || items.length===0;
+  ss.querySelectorAll("[data-remove-stake]").forEach(function(b){
+    b.addEventListener("click",function(e){
+      e.stopPropagation();
+      if(upgrading) return;
+      var uid=+b.getAttribute("data-remove-stake");
+      setStake(stakeUids.filter(function(x){return x!==uid;}));
+      renderUpgrader();
+    });
+  });
+  renderUpHistory();
+}
+function openStakePicker(){
+  if(upgrading) return;
+  if(S.inventory.length===0){ toast("Ekwipunek jest pusty — najpierw otwórz skrzynkę!"); showTab("cases"); return; }
+  pruneStake();
+  var selected=stakeUids.slice();
+  $("modalBox").innerHTML='<h2>Wybierz skiny do postawienia</h2>'
+    + '<p class="sub">Zaznacz od 1 do 4 skinów. Szansa zależy od ich łącznej wartości, a jeśli przegrasz — wszystkie przepadną. Zablokowanych skinów nie da się postawić.</p>'
+    + '<div class="pick-list" id="stakeList"></div>'
+    + '<div class="modal-actions"><button class="btn ghost" id="pickCancel">Anuluj</button>'
+    + '<button class="btn" id="pickConfirm"></button></div>';
+  $("overlay").classList.add("open");
+  $("pickCancel").addEventListener("click",closeModal);
+  function selectedTotal(){
+    return selected.reduce(function(a,uid){
+      var it=S.inventory.find(function(x){return x.uid===uid;});
+      return a+(it?it.value:0);
+    },0);
+  }
+  function draw(){
+    var rows=S.inventory.slice().sort(function(a,b){return b.value-a.value;}).map(function(it){
+      var on=selected.indexOf(it.uid)!==-1;
+      return '<button class="pick-row'+(on?" selected":"")+'" data-pick-stake="'+it.uid+'" '
+        + 'style="--rc:'+RARITIES[it.rarity].color+'"'+(it.locked?" disabled":"")
+        + ' aria-pressed="'+(on?"true":"false")+'">'
+        + '<span class="pick-check">'+(on?"✓":"")+'</span>'
+        + '<span class="thumb">'+weaponSVG(it,it.patternNo)+'</span>'
+        + '<span><span class="nm">'+esc(it.name)+'</span><br><span class="meta">'
+        + RARITIES[it.rarity].name+' · '+esc(it.conditionName)+(it.licznik?' · LICZNIK':'')
+        + (it.locked?' · ZABLOKOWANY':'')+'</span></span>'
+        + '<span class="pr">'+n(it.value)+'</span></button>';
+    }).join("");
+    $("stakeList").innerHTML=rows;
+    $("pickConfirm").textContent = selected.length
+      ? "Postaw "+selected.length+" "+skinsWord(selected.length)+" · suma "+n(selectedTotal())+" monet"
+      : "Wyczyść stawkę";
+    document.querySelectorAll("[data-pick-stake]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var uid=+b.getAttribute("data-pick-stake");
+        var at=selected.indexOf(uid);
+        if(at!==-1) selected.splice(at,1);
+        else if(selected.length>=MAX_STAKE){
+          toast("W upgraderze zmieszczą się maksymalnie 4 skiny!");
+          sndLose(); return;
+        }else selected.push(uid);
+        beep(880,0.07,"sine",0.04);
+        draw();
+      });
+    });
+  }
+  draw();
+  $("pickConfirm").addEventListener("click",function(){
+    setStake(selected);
+    closeModal(); renderUpgrader();
+    if(selected.length) toast("Stawka ustawiona: "+selected.length+" "+skinsWord(selected.length)
+      +" o łącznej wartości "+n(stakeTotal())+" monet.");
+  });
+}
+$("stakeSlot").addEventListener("click",openStakePicker);
+$("stakeSlot").addEventListener("keydown",function(e){
+  if(e.key==="Enter" || e.key===" "){ e.preventDefault(); openStakePicker(); }
+});
+function quickStake(mode){
+  if(upgrading) return;
+  var pool=S.inventory.filter(function(it){ return !it.locked; })
+    .sort(function(a,b){ return mode==="top" ? b.value-a.value : a.value-b.value; });
+  if(!pool.length){ toast("Brak odblokowanych skinów w ekwipunku."); return; }
+  setStake(pool.slice(0,MAX_STAKE).map(function(it){ return it.uid; }));
+  renderUpgrader();
+  toast("Postawiono "+stakeUids.length+" "+(mode==="top"?"najdroższych":"najtańszych")
+    +" "+skinsWord(stakeUids.length)+" · suma "+n(stakeTotal())+" monet.");
+}
+$("stakeTopBtn").addEventListener("click",function(){ quickStake("top"); });
+$("stakeCheapBtn").addEventListener("click",function(){ quickStake("cheap"); });
+$("stakeClearBtn").addEventListener("click",function(){
+  if(upgrading) return;
+  setStake([]);
+  renderUpgrader();
+  toast("Stawka wyczyszczona.");
+});
+$("targetSlot").addEventListener("click",function(){
+  if(upgrading) return;
+  var total=stakeTotal();
+  if(!total){ toast("Najpierw wybierz od 1 do 4 skinów z ekwipunku."); return; }
+  $("modalBox").innerHTML='<h2>Wybierz cel</h2><p class="sub">Cel musi być droższy niż łączna wartość stawki ('+n(total)+' monet). Im droższy cel, tym mniejsza szansa. Maksymalna szansa to 85%.</p>'
+    + '<input id="targetSearch" type="search" placeholder="Szukaj skina…" style="width:100%;margin-bottom:12px" aria-label="Szukaj skina">'
+    + '<div class="pick-list" id="targetList"></div>'
+    + '<div class="modal-actions"><button class="btn ghost" id="pickClose">Anuluj</button></div>';
+  $("overlay").classList.add("open");
+  $("pickClose").addEventListener("click",closeModal);
+  function draw(q){
+    var list=CATALOG.filter(function(it){
+      return it.value>total && (!q || it.name.toLowerCase().indexOf(q.toLowerCase())!==-1);
+    });
+    $("targetList").innerHTML = list.length ? list.map(function(it){
+      var ch=Math.min(85, total/it.value*95);
+      return '<button class="pick-row" data-pick-target="'+it.caseId+':'+it.idx+'" style="--rc:'+RARITIES[it.rarity].color+'">'
+        + '<span class="thumb">'+weaponSVG(it)+'</span>'
+        + '<span><span class="nm">'+esc(it.name)+'</span><br><span class="meta">'
+        + RARITIES[it.rarity].name+' · '+esc(caseById(it.caseId).name)+'</span></span>'
+        + '<span class="pr">'+n(it.value)+'<small>szansa '+fmtPct(ch)+'</small></span></button>';
+    }).join("") : '<p style="color:var(--muted);text-align:center">Brak skinów pasujących do wyszukiwania.</p>';
+    document.querySelectorAll("[data-pick-target]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var p=b.getAttribute("data-pick-target").split(":");
+        targetRef=catalogItem(p[0],+p[1]);
+        closeModal(); renderUpgrader();
+      });
+    });
+  }
+  draw("");
+  $("targetSearch").addEventListener("input",function(){ draw(this.value); });
+});
+document.querySelectorAll("[data-mult]").forEach(function(b){
+  b.addEventListener("click",function(){
+    if(upgrading) return;
+    var total=stakeTotal();
+    if(!total){ toast("Najpierw wybierz od 1 do 4 skinów z ekwipunku."); return; }
+    var want=total*parseFloat(b.getAttribute("data-mult"));
+    var cand=CATALOG.filter(function(it){return it.value>=want;});
+    targetRef = cand.length ? cand[0] : CATALOG[CATALOG.length-1];
+    if(targetRef.value<=total){ toast("Nie ma droższego skina od Twojej stawki!"); targetRef=null; }
+    renderUpgrader();
+  });
+});
+$("upgradeBtn").addEventListener("click",function(){
+  var stakes=stakeItems(), total=stakeTotal(), tgt=targetRef, ch=upChance();
+  if(!stakes.length || !tgt || ch===null || upgrading) return;
+  var count=stakes.length;
+  var stakeNames=stakes.map(function(it){return it.name;});
+  upgrading=true; renderUpgrader();
+  $("upResult").textContent="Koło się kręci… stawka: "+count+" "+skinsWord(count)+" ("+n(total)+" monet)";
+  $("upResult").className="up-result";
+  var roll=Math.random()*360;
+  var win=roll < ch*3.6;
+  var needle=$("needle");
+  needle.style.transition="none"; needle.style.transform="rotate(180deg)";
+  void needle.offsetWidth;
+  var dur = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 500 : 3600;
+  needle.style.transition="transform "+dur+"ms cubic-bezier(.12,.75,.08,1)";
+  needle.style.transform="rotate("+(180+360*5+roll)+"deg)";
+  var tickInt=setInterval(sndTick,140);
+  setTimeout(function(){
+    clearInterval(tickInt);
+    upgrading=false;
+    var stakeUidSet={};
+    stakes.forEach(function(it){ stakeUidSet[it.uid]=true; });
+    S.inventory=S.inventory.filter(function(it){return !stakeUidSet[it.uid];});
+    gainXP(15 + 5*(count-1));
+    if(!Array.isArray(S.upHistory)) S.upHistory=[];
+    S.upHistory.unshift({ts:Date.now(),count:count,stakeTotal:total,
+      targetName:tgt.name,targetValue:tgt.value,chance:ch,win:win});
+    S.upHistory=S.upHistory.slice(0,8);
+    if(win){
+      var cond=CONDITIONS[0];
+      var won={ uid:uidSeq++, caseId:tgt.caseId, idx:tgt.idx, name:tgt.name,
+        weapon:tgt.weapon, pattern:tgt.pattern, rarity:tgt.rarity,
+        baseValue:tgt.value, value:tgt.value, condition:cond.short,
+        conditionName:cond.name, float:0.01, licznik:false, counter:0,
+        patternNo:Math.floor(rand(1,1000)), ts:Date.now() };
+      grantItem(won,{keep:true}); S.stats.upgradesWon++;
+      if(count===MAX_STAKE) S.stats.upgradesWon4=(S.stats.upgradesWon4||0)+1;
+      S.stats.bestUpgradeMult=Math.max(S.stats.bestUpgradeMult||0, tgt.value/total);
+      stakeUids=[won.uid]; targetRef=null;
+      $("upResult").textContent="WYGRANA! "+count+" "+skinsWord(count)+" ("+n(total)+" monet) zamienione na „"
+        +won.name+"” ("+n(won.value)+" monet)!";
+      $("upResult").className="up-result win";
+      sndWin(won.rarity==="mythic"||won.rarity==="legendary");
+      confetti(["#4ade80","#f59e0b","#38bdf8","#fb4d7d"]);
+    }else{
+      S.stats.upgradesLost++; stakeUids=[]; targetRef=null;
+      $("upResult").textContent="Przegrana… "+count+" "+skinsWord(count)+" o wartości "+n(total)
+        +" monet przepada ("+stakeNames.join(", ")+"). Spróbuj jeszcze raz!";
+      $("upResult").className="up-result lose";
+      sndLose();
+    }
+    afterChange(true);
+  }, dur+150);
+});
+
+/* ================= ROTUJĄCY SKLEP ================= */
+var SHOP_PERIOD_MS=5*60*1000;
+var currentShopSlot=null;
+function shopSlot(){ return Math.floor(Date.now()/SHOP_PERIOD_MS); }
+function seededRandom(seed){
+  var t=seed+0x6D2B79F5;
+  return function(){
+    t+=0x6D2B79F5;
+    var r=Math.imul(t^t>>>15,1|t);
+    r^=r+Math.imul(r^r>>>7,61|r);
+    return ((r^r>>>14)>>>0)/4294967296;
+  };
+}
+function shopOffers(slot){
+  var rng=seededRandom((slot+1)*2654435761);
+  var rarityPool=[
+    {rarity:"common",weight:34},{rarity:"rare",weight:34},{rarity:"epic",weight:18},
+    {rarity:"legendary",weight:10},{rarity:"mythic",weight:4}
+  ];
+  var offers=[], used={};
+  for(var i=0;i<6;i++){
+    var rarity;
+    if(i===5 && rng()<0.22){
+      rarity=rng()<0.72 ? "legendary" : "mythic";
+    }else{
+      var total=rarityPool.reduce(function(a,x){return a+x.weight;},0), roll=rng()*total;
+      rarity="common";
+      for(var j=0;j<rarityPool.length;j++){
+        roll-=rarityPool[j].weight;
+        if(roll<=0){ rarity=rarityPool[j].rarity; break; }
+      }
+    }
+    var pool=CATALOG.filter(function(it){ return it.rarity===rarity; });
+    var base=null, guard=0;
+    do{
+      base=pool[Math.floor(rng()*pool.length)];
+      guard++;
+    }while(used[base.caseId+":"+base.idx] && guard<30);
+    used[base.caseId+":"+base.idx]=true;
+    var factor=0.78+rng()*0.47;
+    if(i===0) factor=0.68+rng()*0.12;
+    var price=Math.max(10,Math.round(base.value*factor));
+    var discount=Math.round((1-price/base.value)*100);
+    offers.push({
+      id:slot+"-"+i+"-"+base.caseId+"-"+base.idx,
+      slot:slot,index:i,base:base,price:price,discount:discount,
+      hot:i===0 || discount>=18 || RARITIES[rarity].rank>=3
+    });
+  }
+  return offers;
+}
+function shopBoughtIds(slot){
+  return (S.shopBought && S.shopBought[String(slot)]) || [];
+}
+function renderShop(){
+  var grid=$("shopGrid"); if(!grid) return;
+  var slot=shopSlot(); currentShopSlot=slot;
+  var bought=shopBoughtIds(slot);
+  grid.innerHTML=shopOffers(slot).map(function(offer){
+    var it=offer.base, r=RARITIES[it.rarity], sold=bought.indexOf(offer.id)!==-1;
+    return '<article class="item-card shop-card'+(sold?" sold":"")+'" style="--rc:'+r.color+'">'
+      + (offer.hot && !sold ? '<span class="deal-badge">'+(offer.discount>0 ? "−"+offer.discount+"%" : "RZADKA OKAZJA")+'</span>' : '')
+      + '<div class="item-art">'+weaponSVG(it,slot+offer.index)+'</div>'
+      + '<div class="item-body"><div class="rar">'+r.name+'</div>'
+      + '<div class="nm">'+esc(it.name)+'</div>'
+      + '<div class="meta">z: '+esc(caseById(it.caseId).name)+'<br>wartość bazowa: '+n(it.value)+' monet</div>'
+      + '<div class="shop-price"><span class="now">'+n(offer.price)+' monet</span>'
+      + (offer.discount>0 ? '<span class="was">'+n(it.value)+'</span>' : '')
+      + (offer.discount<0 ? '<span class="price-boost" style="color:var(--bad)">drożej o '+Math.abs(offer.discount)+'%</span>' : '')
+      + '</div>'
+      + '<button class="btn small" style="width:100%" data-buy-shop="'+offer.id+'"'
+      + (sold || !canAfford(offer.price) ? ' disabled' : '')+'>'
+      + (sold ? 'Kupione' : (canAfford(offer.price) ? 'Kup skin' : 'Brakuje monet'))+'</button>'
+      + '</div></article>';
+  }).join("");
+  grid.querySelectorAll("[data-buy-shop]").forEach(function(btn){
+    btn.addEventListener("click",function(){ buyShopOffer(btn.getAttribute("data-buy-shop")); });
+  });
+  tickShop(true);
+}
+function buyShopOffer(id){
+  var slot=shopSlot();
+  var offer=shopOffers(slot).filter(function(o){ return o.id===id; })[0];
+  if(!offer){ toast("Ta oferta właśnie zniknęła — sklep się odświeżył."); renderShop(); return; }
+  if(shopBoughtIds(slot).indexOf(id)!==-1){ toast("Ta oferta została już kupiona."); return; }
+  if(!spendCoins(offer.price)){ toast("Brakuje Ci monet na tę ofertę."); sndLose(); return; }
+  if(!S.shopBought[String(slot)]) S.shopBought[String(slot)]=[];
+  S.shopBought[String(slot)].push(id);
+  Object.keys(S.shopBought).forEach(function(key){
+    if(+key<slot-2) delete S.shopBought[key];
+  });
+  var item=makeItem(caseById(offer.base.caseId),offer.base);
+  grantItem(item,{keep:true});
+  S.stats.spent+=offer.price;
+  S.stats.wonValue+=item.value;
+  S.stats.shopBuys++;
+  gainXP(10);
+  sndCoin();
+  toast("Kupiono „"+item.name+"” za "+n(offer.price)+" monet. Skin jest w ekwipunku!");
+  if(RARITIES[item.rarity].rank>=3) confetti(["#f59e0b","#fb923c","#fb4d7d","#38bdf8"]);
+  afterChange(true);
+}
+function tickShop(force){
+  var el=$("shopCountdown"); if(!el) return;
+  var slot=shopSlot();
+  var left=Math.max(0,(slot+1)*SHOP_PERIOD_MS-Date.now());
+  var sec=Math.ceil(left/1000), min=Math.floor(sec/60); sec%=60;
+  el.textContent=min+":"+(sec<10?"0":"")+sec;
+  if(!force && currentShopSlot!==null && slot!==currentShopSlot){
+    currentShopSlot=slot;
+    if($("view-shop").classList.contains("active")){
+      renderShop();
+      toast("Sklep odświeżony — sprawdź nowe oferty!");
+      sndCoin();
+    }
+  }
+}
+
+/* ================= WALKI NA SKRZYNKI Z BOTEM ================= */
+var battling=false;
+var battleRoundsCount=3;
+var currentBattle=null;
+function battleCase(){ return caseById($("battleCase").value || CASES[0].id); }
+function battleEntryCost(){ return battleCase().cost*battleRoundsCount; }
+function battleCardHTML(item,winner,label){
+  if(!item){
+    return '<div class="round-card" style="--rc:var(--line)"><div class="nm">'+label+'</div>'
+      + '<div class="meta">czeka na losowanie…</div><div class="pr">?</div></div>';
+  }
+  var r=RARITIES[item.rarity];
+  return '<div class="round-card'+(winner?" winner":"")+'" style="--rc:'+r.color+'">'
+    + weaponSVG(item,item.patternNo)
+    + '<div class="nm">'+esc(item.name)+(item.licznik?' <span class="pill licznik">LICZNIK</span>':'')+'</div>'
+    + '<div class="meta"><span style="color:'+r.color+';font-weight:800">'+r.name+'</span> · '+esc(item.conditionName)+'</div>'
+    + '<div class="pr">'+n(item.value)+' monet</div></div>';
+}
+function renderBattle(){
+  var arena=$("battleArena"); if(!arena) return;
+  var c=battleCase(), cost=battleEntryCost();
+  var b=currentBattle;
+  var playerScore=0, botScore=0, playerTotal=0, botTotal=0, rows="";
+  if(b){
+    b.rounds.forEach(function(round,i){
+      if(round.shown && round.player && round.bot){
+        playerTotal+=round.player.value; botTotal+=round.bot.value;
+        if(round.player.value>round.bot.value) playerScore++;
+        else if(round.bot.value>round.player.value) botScore++;
+      }
+      rows+='<div class="round-row">'
+        + battleCardHTML(round.shown?round.player:null,!!(round.shown&&round.player.value>round.bot.value),"Twój skin")
+        + '<div class="round-mid">RUNDA<br>'+(i+1)+'</div>'
+        + battleCardHTML(round.shown?round.bot:null,!!(round.shown&&round.bot.value>round.player.value),"Skin bota")
+        + '</div>';
+    });
+  }
+  var status="Gotowy do walki?";
+  var statusClass="";
+  if(b && battling) status="Walka trwa… runda "+Math.min(b.revealed+1,b.rounds.length)+" z "+b.rounds.length;
+  else if(b && b.finished){
+    status=b.resultText;
+    statusClass=b.outcome==="win" ? "win" : (b.outcome==="lose" ? "lose" : "");
+  }
+  arena.innerHTML=
+    '<div class="versus">'
+    + '<div class="fighter"><div class="avatar">Ty</div><div class="name">g4m3r</div>'
+    + '<div class="score">'+playerScore+'</div><div class="total">łup: '+n(playerTotal)+' monet</div></div>'
+    + '<div class="vs">VS</div>'
+    + '<div class="fighter bot"><div class="avatar" style="font-size:1rem">BOT</div><div class="name">Bot Clanker</div>'
+    + '<div class="score">'+botScore+'</div><div class="total">łup: '+n(botTotal)+' monet</div></div>'
+    + '</div>'
+    + '<div class="battle-status '+statusClass+'" aria-live="polite">'+esc(status)+'</div>'
+    + (rows ? '<div class="round-list">'+rows+'</div>' : '<p class="battle-note">Wybierz skrzynkę i liczbę rund. Bot otworzy dokładnie tyle samo skrzynek co Ty.</p>')
+    + '<div class="battle-actions"><button class="btn" id="startBattleBtn"'
+    + (battling || !canAfford(cost) ? ' disabled' : '')+'>'
+    + (battling ? 'Walka trwa…' : (canAfford(cost) ? 'Walcz · wpisowe '+n(cost) : 'Brakuje monet · wpisowe '+n(cost)))
+    + '</button></div>'
+    + '<p class="battle-note">Skrzynka: <b>'+esc(c.name)+'</b> · '+battleRoundsCount+' '
+    + (battleRoundsCount===1?'runda':'rundy')+' · wpisowe '+n(cost)+' monet</p>';
+  var start=$("startBattleBtn");
+  if(start) start.addEventListener("click",startBattle);
+  $("battleCase").disabled=battling;
+  document.querySelectorAll("#battleRounds button").forEach(function(btn){ btn.disabled=battling; });
+}
+function startBattle(){
+  if(battling) return;
+  var c=battleCase(), cost=battleEntryCost();
+  if(!spendCoins(cost)){
+    toast("Brakuje Ci "+n(cost-S.coins)+" monet na wpisowe.");
+    sndLose(); return;
+  }
+  battling=true;
+  S.stats.battles++;
+  S.stats.spent+=cost;
+  S.stats.opened+=battleRoundsCount;
+  currentBattle={
+    caseId:c.id,cost:cost,revealed:0,finished:false,outcome:null,resultText:"",
+    rounds:[]
+  };
+  for(var i=0;i<battleRoundsCount;i++){
+    currentBattle.rounds.push({player:rollItem(c),bot:rollItem(c),shown:false});
+  }
+  renderHUD(true); renderCaseButtons(); renderBattle();
+  if(typeof scheduleCloudSave==="function") scheduleCloudSave(1200);
+  toast("Walka rozpoczęta! Bot Clanker otwiera skrzynki…");
+  revealBattleRound(0);
+}
+function revealBattleRound(index){
+  var b=currentBattle;
+  if(!b) return;
+  if(index>=b.rounds.length){
+    setTimeout(finishBattle,650);
+    return;
+  }
+  b.revealed=index;
+  renderBattle();
+  sndTick();
+  setTimeout(function(){
+    if(currentBattle!==b) return;
+    b.rounds[index].shown=true;
+    b.revealed=index+1;
+    var p=b.rounds[index].player, bot=b.rounds[index].bot;
+    if(p.value>bot.value) beep(880,0.16,"triangle",0.06);
+    else if(bot.value>p.value) beep(240,0.2,"sawtooth",0.035);
+    else beep(520,0.16,"sine",0.05);
+    renderBattle();
+    setTimeout(function(){ revealBattleRound(index+1); },850);
+  },750);
+}
+function finishBattle(){
+  var b=currentBattle;
+  if(!b || b.finished) return;
+  b.finished=true;
+  battling=false;
+  var playerItems=b.rounds.map(function(r){ return r.player; });
+  var botItems=b.rounds.map(function(r){ return r.bot; });
+  var playerTotal=playerItems.reduce(function(a,it){return a+it.value;},0);
+  var botTotal=botItems.reduce(function(a,it){return a+it.value;},0);
+  gainXP(Math.max(10,Math.round(b.cost/50)));
+  if(playerTotal>botTotal){
+    b.outcome="win"; S.stats.battlesWon++;
+    var autoCount=0, autoValue=0;
+    playerItems.concat(botItems).forEach(function(it){
+      grantItem(it); S.stats.wonValue+=it.value;
+      if(it.autoSold){ autoCount++; autoValue+=it.autoSellValue||0; }
+    });
+    b.resultText="WYGRANA "+n(playerTotal)+" : "+n(botTotal)+"! Zgarniesz wszystkie skiny!"
+      + (autoCount ? " Duplikaty ("+autoCount+") sprzedane automatycznie za "+n(autoValue)+" monet." : "");
+    sndWin(botItems.concat(playerItems).some(function(it){return RARITIES[it.rarity].rank>=3;}));
+    confetti(["#4ade80","#f59e0b","#38bdf8","#fb4d7d"]);
+    toast("Wygrałeś walkę z botem i zgarniesz cały łup!");
+  }else if(playerTotal<botTotal){
+    b.outcome="lose"; S.stats.battlesLost++;
+    b.resultText="Porażka "+n(playerTotal)+" : "+n(botTotal)+". Bot zabiera cały łup.";
+    sndLose();
+    toast("Bot wygrał walkę. Spróbuj jeszcze raz!");
+  }else{
+    b.outcome="draw";
+    var drawAuto=0, drawAutoValue=0;
+    playerItems.forEach(function(it){
+      grantItem(it); S.stats.wonValue+=it.value;
+      if(it.autoSold){ drawAuto++; drawAutoValue+=it.autoSellValue||0; }
+    });
+    b.resultText="Remis "+n(playerTotal)+" : "+n(botTotal)+"! Odzyskujesz własne skiny."
+      + (drawAuto ? " Duplikaty ("+drawAuto+") sprzedane automatycznie za "+n(drawAutoValue)+" monet." : "");
+    sndCoin();
+    toast("Remis w walce — Twoje skiny wracają do ekwipunku.");
+  }
+  afterChange(true);
+}
+function initBattleControls(){
+  $("battleCase").innerHTML=CASES.map(function(c){
+    return '<option value="'+c.id+'">'+esc(c.name)+' · '+n(c.cost)+' monet</option>';
+  }).join("");
+  $("battleCase").addEventListener("change",function(){
+    if(!battling){ currentBattle=null; renderBattle(); }
+  });
+  document.querySelectorAll("#battleRounds button").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(battling) return;
+      battleRoundsCount=+btn.getAttribute("data-rounds");
+      currentBattle=null;
+      document.querySelectorAll("#battleRounds button").forEach(function(x){
+        x.classList.toggle("on",x===btn);
+      });
+      renderBattle();
+    });
+  });
+}
+
+/* ================= INDEKS SKINÓW / AUTO-SPRZEDAŻ ================= */
+function renderAutoSell(){
+  var cfg=S.autoSell || {enabled:false,limit:1000};
+  var toggle=$("autoSellToggle"); if(!toggle) return;
+  toggle.classList.toggle("on",!!cfg.enabled);
+  toggle.setAttribute("aria-checked",cfg.enabled?"true":"false");
+  var input=$("autoSellLimit");
+  if(document.activeElement!==input) input.value=cfg.limit;
+  document.querySelectorAll("[data-autosell-limit]").forEach(function(b){
+    b.classList.toggle("on",+b.getAttribute("data-autosell-limit")===cfg.limit);
+  });
+  var summary=$("autoSellSummary");
+  if(cfg.enabled){
+    summary.textContent="Włączona: nowy duplikat wart "+n(cfg.limit)+" monet lub mniej sprzeda się od razu po zdobyciu"
+      +" (skrzynki, walki, kody). Duplikaty droższe niż "+n(cfg.limit)+" monet zostaną w ekwipunku."
+      +" Skiny kupione w sklepie i wygrane w upgraderze zawsze zostają, a zablokowane kłódką są chronione."
+      +(cfg.limit===0 ? " Uwaga: przy limicie 0 żaden skin się nie sprzeda — ustaw wyższą kwotę." : "");
+  }else{
+    summary.textContent="Wyłączona: duplikaty trafiają normalnie do ekwipunku. Włącz przełącznik i ustaw limit,"
+      +" a tańsze duplikaty będą sprzedawać się same, droższe zostaną u Ciebie.";
+  }
+  $("autoSellStats").textContent="Auto-sprzedane dotąd: "+n(S.stats.autoSold||0)
+    +" duplikatów · +"+n(S.stats.autoSoldValue||0)+" monet";
+  $("autoSellSweepBtn").disabled=!cfg.enabled;
+}
+function sweepDuplicates(){
+  var cfg=S.autoSell || {};
+  if(!cfg.enabled){ toast("Najpierw włącz auto-sprzedaż przełącznikiem."); return; }
+  var groups={};
+  S.inventory.forEach(function(it){
+    var key=it.caseId+":"+it.idx;
+    if(!groups[key]) groups[key]=[];
+    groups[key].push(it);
+  });
+  var sold=[];
+  Object.keys(groups).forEach(function(key){
+    var copies=groups[key].slice().sort(function(a,b){ return b.value-a.value; });
+    copies.slice(1).forEach(function(it){
+      if(!it.locked && stakeUids.indexOf(it.uid)===-1 && it.value <= (cfg.limit||0)) sold.push(it);
+    });
+  });
+  if(!sold.length){
+    toast("Brak duplikatów do sprzedaży przy limicie "+n(cfg.limit)+" monet. Z każdej kopii zostaje najlepszy egzemplarz.");
+    return;
+  }
+  var soldUids={};
+  sold.forEach(function(it){ soldUids[it.uid]=true; });
+  var total=sold.reduce(function(a,it){ return a+effectiveSellValue(it); },0);
+  S.inventory=S.inventory.filter(function(it){ return !soldUids[it.uid]; });
+  addCoins(total); S.stats.sold+=total;
+  S.stats.autoSold=(S.stats.autoSold||0)+sold.length;
+  S.stats.autoSoldValue=(S.stats.autoSoldValue||0)+total;
+  sndCoin();
+  toast("Auto-sprzedaż: "+sold.length+" duplikatów za "+n(total)+" monet. Najlepsze kopie zostały w ekwipunku.");
+  afterChange(true);
+}
+function renderIndex(){
+  var grid=$("indexGrid"); if(!grid) return;
+  renderAutoSell();
+  var owned={};
+  S.inventory.forEach(function(it){
+    var key=it.caseId+":"+it.idx;
+    if(!owned[key]) owned[key]={count:0,best:0};
+    owned[key].count++;
+    if(it.value>owned[key].best) owned[key].best=it.value;
+  });
+  var discoveredCount=Object.keys(S.discovered||{}).length;
+  var ownedKinds=Object.keys(owned).length;
+  var pct=Math.round(discoveredCount/CATALOG.length*100);
+  $("indexSummary").innerHTML=
+    '<span class="collection-summary">Odkryte: '+discoveredCount+"/"+CATALOG.length+" ("+pct+"%)</span>"
+    +'<div class="index-progress" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Postęp odkrywania skinów"><i style="width:'+pct+'%"></i></div>'
+    +'<span class="collection-summary">Różnych skinów w ekwipunku: '+ownedKinds+" · kopii: "+S.inventory.length+"</span>";
+  var q=($("indexSearch").value||"").trim().toLowerCase();
+  var rarity=$("indexRarity").value, status=$("indexStatus").value, sort=$("indexSort").value;
+  var shown=0;
+  var html=CASES.map(function(c){
+    var items=c.items.filter(function(it){
+      var key=c.id+":"+it.idx;
+      var isDiscovered=!!(S.discovered && S.discovered[key]);
+      if(q && it.name.toLowerCase().indexOf(q)===-1) return false;
+      if(rarity!=="all" && it.rarity!==rarity) return false;
+      if(status==="owned" && !owned[key]) return false;
+      if(status==="discovered" && !isDiscovered) return false;
+      if(status==="missing" && isDiscovered) return false;
+      return true;
+    }).slice().sort(function(a,b){
+      if(sort==="value-asc") return a.value-b.value;
+      if(sort==="rarity") return RARITIES[b.rarity].rank-RARITIES[a.rarity].rank || b.value-a.value;
+      if(sort==="name") return a.name.localeCompare(b.name,"pl");
+      return b.value-a.value;
+    });
+    if(!items.length) return "";
+    shown+=items.length;
+    var found=c.items.filter(function(it){ return S.discovered && S.discovered[c.id+":"+it.idx]; }).length;
+    var cards=items.map(function(it){
+      var key=c.id+":"+it.idx, r=RARITIES[it.rarity];
+      var isDiscovered=!!(S.discovered && S.discovered[key]);
+      var own=owned[key];
+      var flag=own ? '<span class="index-flag owned">MASZ ×'+own.count+'</span>'
+        : (isDiscovered ? '<span class="index-flag discovered">ODKRYTY</span>'
+                        : '<span class="index-flag">NIEODKRYTY</span>');
+      var statusLine=own ? "W ekwipunku: ×"+own.count+" · najlepsza kopia "+n(own.best)+" monet"
+        : (isDiscovered ? "Odkryty, ale nie masz teraz kopii" : "Jeszcze nieodkryty — wypadnie ze skrzynki „"+esc(c.name)+"”");
+      return '<article class="item-card index-card'+(isDiscovered?"":" undiscovered")+'" style="--rc:'+r.color+'">'
+        + '<div class="item-art">'+flag+weaponSVG(it)+'</div>'
+        + '<div class="item-body"><div class="rar">'+r.name+'</div>'
+        + '<div class="nm">'+esc(it.name)+'</div>'
+        + '<div class="meta">Skrzynka: '+esc(c.name)+'<br>szansa wypadnięcia: '+String(it.weight).replace(".",",")+'%</div>'
+        + '<div class="price">'+n(it.value)+' monet <span class="price-boost" style="color:var(--muted)">wartość bazowa</span></div>'
+        + '<div class="meta">'+statusLine+'</div>'
+        + '</div></article>';
+    }).join("");
+    return '<div class="index-group"><div class="index-group-head"><h2>'+esc(c.name)+'</h2>'
+      + '<span class="meta">skrzynka za '+n(c.cost)+' monet · odkryte '+found+'/9'
+      + (found===9 ? ' · komplet!' : '')+'</span></div>'
+      + '<div class="index-grid">'+cards+'</div></div>';
+  }).join("");
+  grid.innerHTML=shown ? html
+    : '<div class="empty"><h3>Żaden skin nie pasuje do filtrów</h3><p>Zmień wyszukiwanie albo filtry powyżej.</p></div>';
+}
+$("autoSellToggle").addEventListener("click",function(){
+  if(!S.autoSell) S.autoSell={enabled:false,limit:1000};
+  S.autoSell.enabled=!S.autoSell.enabled;
+  beep(S.autoSell.enabled?880:520,0.1,"sine",0.045);
+  toast(S.autoSell.enabled
+    ? "Auto-sprzedaż włączona: duplikaty do "+n(S.autoSell.limit)+" monet będą sprzedawać się same."
+    : "Auto-sprzedaż wyłączona. Duplikaty zostaną w ekwipunku.");
+  afterChange(false);
+});
+$("autoSellLimit").addEventListener("input",function(){
+  if(!S.autoSell) S.autoSell={enabled:false,limit:1000};
+  var v=parseInt(this.value,10);
+  S.autoSell.limit=isNaN(v) ? 0 : Math.max(0,Math.min(999999999,v));
+  renderAutoSell();
+  if(typeof scheduleCloudSave==="function") scheduleCloudSave(1200);
+});
+document.querySelectorAll("[data-autosell-limit]").forEach(function(b){
+  b.addEventListener("click",function(){
+    if(!S.autoSell) S.autoSell={enabled:false,limit:1000};
+    S.autoSell.limit=+b.getAttribute("data-autosell-limit");
+    $("autoSellLimit").value=S.autoSell.limit;
+    beep(760,0.08,"sine",0.04);
+    renderAutoSell();
+    if(typeof scheduleCloudSave==="function") scheduleCloudSave(1200);
+  });
+});
+$("autoSellSweepBtn").addEventListener("click",sweepDuplicates);
+$("indexSearch").addEventListener("input",renderIndex);
+$("indexRarity").addEventListener("change",renderIndex);
+$("indexStatus").addEventListener("change",renderIndex);
+$("indexSort").addEventListener("change",renderIndex);
+
+/* ================= ZARABIAJ ================= */
+function clickCost(){ return Math.round(60*Math.pow(1.7,S.clickBuys)); }
+function autoCost(){ return Math.round(150*Math.pow(1.75,S.autoBuys)); }
+function renderEarn(){
+  var effectiveClick=S.clickPower*clickMultiplier();
+  $("clickInfo").textContent = n(effectiveClick) + " monet" + (clickMultiplier()>1 ? " (efekt ×5)" : "");
+  $("clickUpInfo").textContent = "+2 monety za klik (teraz: " + n(S.clickPower) + " za klik)";
+  $("buyClickBtn").textContent = "Kup · " + n(clickCost());
+  $("buyClickBtn").disabled = !canAfford(clickCost());
+  $("autoInfo").textContent = "+1 moneta na sekundę (teraz: " + n(S.autoRate+mineBonusPerSec()) + "/s"
+    + (mineBonusPerSec() ? ", w tym turbo +10/s" : "") + ")";
+  $("buyAutoBtn").textContent = "Kup · " + n(autoCost());
+  $("buyAutoBtn").disabled = !canAfford(autoCost());
+  var left = Math.ceil((S.bonusReadyAt - Date.now())/1000);
+  $("bonusBtn").disabled = left > 0;
+  $("bonusInfo").textContent = left > 0 ? "Następny bonus za " + left + " s" : "Gotowy do odbioru!";
+  var broke = !S.infiniteCoins && S.coins < CASES[0].cost && S.inventory.length===0;
+  $("rescueRow").hidden = !broke;
+  var st=S.stats;
+  $("statsGrid").innerHTML = [
+    [n(st.opened),"otwartych skrzynek"],[n(st.spent),"wydanych monet"],
+    [n(st.wonValue),"wartość wygranych"],[n(st.sold),"zarobionych ze sprzedaży"],
+    [st.upgradesWon+" / "+st.upgradesLost,"upgrader: wygrane / przegrane"],
+    [st.battlesWon+" / "+st.battlesLost,"walki z botem: wygrane / przegrane"],
+    [n(st.shopBuys),"zakupów w sklepie"],
+    [n(st.golden||0),"złapanych złotych monet"],
+    [Object.keys(S.discovered||{}).length+"/"+CATALOG.length,"odkrytych skinów"],
+    [n(st.autoSold||0),"auto-sprzedanych duplikatów"],
+    [esc(st.bestName)+(st.bestValue?" ("+n(st.bestValue)+")":""),"najlepszy łup"]
+  ].map(function(x){ return '<div class="statbox"><div class="v">'+x[0]+'</div><div class="l">'+x[1]+'</div></div>'; }).join("");
+  $("achList").innerHTML = ACHIEVEMENTS.map(function(a){
+    var done=!!S.achievements[a.id];
+    return '<div class="ach'+(done?" done":"")+'"><div class="medal">'
+      + '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg></div>'
+      + '<div><div class="t">'+a.t+'</div><div class="d">'+a.d+(done?" · zdobyte":"")+'</div></div>'
+      + '<div class="rw">+'+n(a.rw)+'</div></div>';
+  }).join("");
+}
+$("bigCoin").addEventListener("click",function(e){
+  var crit=Math.random()<0.05;
+  var gain=S.clickPower*clickMultiplier()*(crit?10:1);
+  addCoins(gain); S.stats.clicks++;
+  beep(crit?1568:880,0.1,"sine",0.045);
+  var f=document.createElement("div"); f.className="floater";
+  f.textContent="+"+n(gain)+(crit?" KRYTYK!":"");
+  if(crit) f.style.fontSize="1.5rem";
+  f.style.left=(e.clientX-20+rand(-24,24))+"px"; f.style.top=(e.clientY-14)+"px";
+  document.body.appendChild(f);
+  f.animate([{transform:"translateY(0)",opacity:1},{transform:"translateY(-84px)",opacity:0}],
+    {duration:950,easing:"ease-out"}).onfinish=function(){ f.remove(); };
+  checkAchievements(); renderHUD(false); renderCaseButtons(); renderEarn();
+  if(typeof scheduleCloudSave==="function") scheduleCloudSave(2500);
+});
+$("buyClickBtn").addEventListener("click",function(){
+  var cost=clickCost(); if(!spendCoins(cost)) return;
+  S.clickBuys++; S.clickPower+=2; sndCoin();
+  toast("Kliknięcie wzmocnione: teraz +" + n(S.clickPower) + " monet");
+  afterChange(true);
+});
+$("buyAutoBtn").addEventListener("click",function(){
+  var cost=autoCost(); if(!spendCoins(cost)) return;
+  S.autoBuys++; S.autoRate+=1; sndCoin();
+  toast("Kopalnia rozbudowana: +" + n(S.autoRate) + " monet/s");
+  afterChange(true);
+});
+$("bonusBtn").addEventListener("click",function(){
+  if(Date.now()<S.bonusReadyAt) return;
+  S.bonusReadyAt=Date.now()+90000; addCoins(400); sndCoin();
+  toast("Bonus odebrany: +400 monet");
+  afterChange(true);
+});
+$("rescueBtn").addEventListener("click",function(){
+  if(!(!S.infiniteCoins && S.coins<CASES[0].cost && S.inventory.length===0)) return;
+  addCoins(500); sndCoin(); toast("Pakiet ratunkowy: +500 monet. Powodzenia!");
+  afterChange(true);
+});
+var lastEffectSignature="";
+setInterval(function(){
+  var income=S.autoRate+mineBonusPerSec();
+  if(income>0){
+    addCoins(income); renderHUD(false); renderCaseButtons();
+    if(typeof scheduleCloudSave==="function") scheduleCloudSave(8000);
+  }else{
+    renderActiveEffects();
+  }
+  var signature=["saleUntil","clickUntil","luckUntil","mineUntil"].map(function(k){
+    return effectActive(k)?"1":"0";
+  }).join("");
+  if(signature!==lastEffectSignature){
+    var firstTick=lastEffectSignature==="";
+    lastEffectSignature=signature;
+    if(!firstTick){
+      renderCaseButtons();
+      if($("view-inventory").classList.contains("active")) renderInventory();
+      if($("view-shop") && $("view-shop").classList.contains("active") && typeof renderShop==="function") renderShop();
+    }
+  }
+  if(typeof tickShop==="function") tickShop();
+  if($("view-earn").classList.contains("active")) renderEarn();
+},1000);
+
+
+/* ================= ZŁOTA MONETA (losowy bonus) ================= */
+var goldenTimer=null, goldenHideTimer=null;
+function scheduleGolden(first){
+  if(goldenTimer) clearTimeout(goldenTimer);
+  goldenTimer=setTimeout(showGolden, first ? rand(30000,55000) : rand(60000,120000));
+}
+function showGolden(){
+  var el=$("goldenCoin");
+  if(!el) return;
+  if($("overlay").classList.contains("open") || spinning || upgrading){
+    goldenTimer=setTimeout(showGolden,20000);
+    return;
+  }
+  el.style.left=rand(4,84)+"vw";
+  el.style.top=rand(18,70)+"vh";
+  el.hidden=false;
+  beep(1568,0.18,"sine",0.05);
+  beep(2093,0.22,"sine",0.05,0.12);
+  toast("Złota moneta! Kliknij ją szybko, zanim zniknie!");
+  if(goldenHideTimer) clearTimeout(goldenHideTimer);
+  goldenHideTimer=setTimeout(function(){
+    el.hidden=true;
+    scheduleGolden(false);
+  },9000);
+}
+$("goldenCoin").addEventListener("click",function(e){
+  var el=$("goldenCoin");
+  if(el.hidden) return;
+  el.hidden=true;
+  if(goldenHideTimer) clearTimeout(goldenHideTimer);
+  var reward=Math.round((150 + S.level*75) * rand(0.8,1.6) / 10) * 10;
+  addCoins(reward);
+  S.stats.golden=(S.stats.golden||0)+1;
+  gainXP(10);
+  sndWin(false);
+  var f=document.createElement("div"); f.className="floater";
+  f.textContent="+"+n(reward)+" monet!";
+  f.style.fontSize="1.5rem";
+  f.style.left=(e.clientX-40)+"px"; f.style.top=(e.clientY-16)+"px";
+  document.body.appendChild(f);
+  f.animate([{transform:"translateY(0)",opacity:1},{transform:"translateY(-90px)",opacity:0}],
+    {duration:1100,easing:"ease-out"}).onfinish=function(){ f.remove(); };
+  toast("Złota moneta złapana: +"+n(reward)+" monet!");
+  scheduleGolden(false);
+  afterChange(true);
+});
+
+/* ================= KODY PROMOCYJNE ================= */
+function normalizeCode(code){
+  return String(code||"").trim().toUpperCase()
+    .replace(/\s+/g,"")
+    .replace(/Ą/g,"A").replace(/Ć/g,"C").replace(/Ę/g,"E").replace(/Ł/g,"L")
+    .replace(/Ń/g,"N").replace(/Ó/g,"O").replace(/Ś/g,"S").replace(/Ź/g,"Z").replace(/Ż/g,"Z");
+}
+function secretCodeHash(code){
+  var s="skrzynki:"+code, h=5381;
+  for(var i=0;i<s.length;i++) h=((h*33) ^ s.charCodeAt(i)) >>> 0;
+  return h;
+}
+var PROMO_CODES={
+  "NEON-1500":{
+    label:"+1 500 monet",
+    apply:function(){ addCoins(1500); return "Kod przyjęty: +1 500 monet!"; }
+  },
+  "ZLOTY-DESZCZ":{
+    label:"ceny sprzedaży ×2 przez 5 minut",
+    apply:function(){
+      S.effects.saleUntil=Date.now()+5*60*1000;
+      return "Złoty deszcz! Ceny sprzedaży ×2 przez 5 minut.";
+    }
+  },
+  "SZCZESLIWA-7":{
+    label:"szczęście ×3 i klikanie ×5 przez 5 minut",
+    apply:function(){
+      var until=Date.now()+5*60*1000;
+      S.effects.luckUntil=until; S.effects.clickUntil=until;
+      return "Szczęśliwa siódemka! Szansa na epickie i lepsze skiny ×3, a klikanie ×5 przez 5 minut.";
+    }
+  },
+  "TURBO-KOPALNIA":{
+    label:"+10 monet/s przez 5 minut",
+    apply:function(){
+      S.effects.mineUntil=Date.now()+5*60*1000;
+      return "Turbo-kopalnia uruchomiona: +10 monet na sekundę przez 5 minut.";
+    }
+  },
+  "SMOCZY-DAR":{
+    label:"losowy epicki lub lepszy skin ze Smoczego Skarbca",
+    apply:function(){
+      var c=caseById("dragon");
+      var pool=c.items.filter(function(it){ return RARITIES[it.rarity].rank>=2; });
+      var gift=makeItem(c,pickWeighted(pool,"weight"));
+      grantItem(gift); S.stats.wonValue+=gift.value;
+      if(gift.autoSold) return "Smoczy dar: „"+gift.name+"” to duplikat, więc auto-sprzedaż zamieniła go w +"+n(gift.autoSellValue)+" monet!";
+      return "Smoczy dar: „"+gift.name+"” ("+RARITIES[gift.rarity].name+", "+n(gift.value)+" monet) trafił do ekwipunku!";
+    }
+  }
+};
+function renderCodeStatus(message){
+  var el=$("codeStatus"); if(!el) return;
+  var used=Object.keys(S.usedCodes||{}).filter(function(k){ return PROMO_CODES[k]; }).length;
+  el.textContent=message || ("Wykorzystane ukryte kody: "+used+" / 5.");
+}
+$("codeForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var input=$("codeInput"), code=normalizeCode(input.value);
+  if(!code){ renderCodeStatus("Wpisz kod, który znalazłeś w grze."); return; }
+  if(secretCodeHash(code)===1993715934){
+    if(S.infiniteCoins){
+      renderCodeStatus("Tryb nieskończonych monet jest już włączony ∞");
+      toast("Nieskończone monety są już aktywne ∞");
+    }else{
+      S.infiniteCoins=true; S.coins=Math.max(S.coins,999999999);
+      renderCodeStatus("Tajny kod przyjęty: nieskończone monety ∞");
+      toast("∞ Nieskończone monety włączone!");
+      sndWin(true); confetti(["#f59e0b","#fde68a","#38bdf8","#fb4d7d","#4ade80"]);
+      afterChange(true);
+    }
+    input.value=""; return;
+  }
+  var promo=PROMO_CODES[code];
+  if(!promo){
+    renderCodeStatus("Ten kod nie działa. Szukaj dalej — kody są ledwo widoczne w różnych miejscach gry.");
+    input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake");
+    sndLose(); return;
+  }
+  if(S.usedCodes[code]){
+    renderCodeStatus("Kod "+code+" został już wykorzystany w tym zapisie.");
+    sndLose(); return;
+  }
+  S.usedCodes[code]=Date.now();
+  var message=promo.apply();
+  input.value="";
+  renderCodeStatus(message);
+  toast(message);
+  sndWin(code==="SMOCZY-DAR");
+  if(code==="ZLOTY-DESZCZ" || code==="SMOCZY-DAR") confetti(["#f59e0b","#fde68a","#fb923c","#38bdf8"]);
+  afterChange(true);
+  renderCodeStatus(message);
+});
+
+/* ================= FIREBASE / CLOUD FIRESTORE ================= */
+var cloud={app:null,auth:null,db:null,user:null,timer:null,dirty:false,
+           saving:false,suppressSave:false,configSignature:"",unsubscribe:null};
+function setCloudStatus(message,kind){
+  var el=$("cloudStatus"); if(!el) return;
+  el.textContent=message;
+  el.className="cloud-status"+(kind?" "+kind:"");
+}
+function updateCloudButtons(){
+  var connected=!!cloud.auth, logged=!!cloud.user;
+  $("cloudSaveBtn").disabled=!logged;
+  $("cloudLoadBtn").disabled=!logged;
+  $("cloudLogoutBtn").disabled=!logged;
+  $("cloudLoginBtn").disabled=false;
+  $("cloudRegisterBtn").disabled=false;
+  if(logged) setCloudStatus("Połączono z Firebase jako "+(cloud.user.email||"gracz")+". Zapis synchronizuje się automatycznie z Cloud Firestore.","ok");
+  else if(connected) setCloudStatus("Firebase jest połączony. Zaloguj się albo załóż konto gracza, aby włączyć zapis w chmurze.");
+}
+function parseFirebaseConfig(text){
+  text=String(text||"").trim();
+  if(!text) return null;
+  try{
+    var parsed=JSON.parse(text);
+    if(parsed && parsed.apiKey && parsed.projectId) return parsed;
+  }catch(e){}
+  var config={}, fields=["apiKey","authDomain","databaseURL","projectId","storageBucket","messagingSenderId","appId","measurementId"];
+  fields.forEach(function(field){
+    var match=text.match(new RegExp(field+"\\s*:\\s*[\"']([^\"']+)[\"']"));
+    if(match) config[field]=match[1];
+  });
+  return (config.apiKey && config.projectId) ? config : null;
+}
+async function connectFirebase(){
+  if(typeof firebase==="undefined"){
+    setCloudStatus("Nie udało się wczytać bibliotek Firebase. Sprawdź połączenie z internetem i spróbuj ponownie.","err");
+    return false;
+  }
+  var raw=$("firebaseConfig").value.trim();
+  if(cloud.auth && (!raw || raw===cloud.configSignature)){
+    updateCloudButtons(); return true;
+  }
+  var config=parseFirebaseConfig(raw);
+  if(!config){
+    setCloudStatus("Wklej poprawną konfigurację firebaseConfig z konsoli Firebase (musi zawierać apiKey i projectId).","err");
+    return false;
+  }
+  try{
+    setCloudStatus("Łączenie z Firebase…");
+    if(cloud.unsubscribe) cloud.unsubscribe();
+    var existing=firebase.apps.filter(function(app){ return app.name==="symulator-skrzynek"; })[0];
+    if(existing) await existing.delete();
+    cloud.app=firebase.initializeApp(config,"symulator-skrzynek");
+    cloud.auth=cloud.app.auth();
+    cloud.db=cloud.app.firestore();
+    cloud.configSignature=raw;
+    try{ await cloud.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); }catch(e){}
+    cloud.unsubscribe=cloud.auth.onAuthStateChanged(function(user){
+      cloud.user=user;
+      updateCloudButtons();
+      if(user) loadCloudSave(false);
+    });
+    updateCloudButtons();
+    return true;
+  }catch(err){
+    console.error(err);
+    setCloudStatus("Nie udało się połączyć z Firebase. Sprawdź konfigurację projektu. ("+(err.code||err.message||"błąd")+")","err");
+    return false;
+  }
+}
+function cloudDoc(){
+  return cloud.db.collection("saves").doc(cloud.user.uid);
+}
+function scheduleCloudSave(delay){
+  if(!cloud.user || !cloud.db || cloud.suppressSave) return;
+  cloud.dirty=true;
+  if(cloud.timer) return;
+  cloud.timer=setTimeout(function(){
+    cloud.timer=null;
+    saveCloudNow(false);
+  },delay||1200);
+}
+async function saveCloudNow(manual){
+  if(!cloud.user || !cloud.db) return false;
+  if(cloud.saving){ cloud.dirty=true; return false; }
+  cloud.saving=true; cloud.dirty=false;
+  if(manual) setCloudStatus("Zapisywanie w Cloud Firestore…");
+  try{
+    await cloudDoc().set({
+      v:2,
+      S:S,
+      uidSeq:uidSeq,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    var time=new Date().toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    setCloudStatus("Zapisano w Firebase o "+time+". Konto: "+(cloud.user.email||"gracz")+".","ok");
+    return true;
+  }catch(err){
+    console.error(err);
+    cloud.dirty=true;
+    var hint=err && err.code==="permission-denied"
+      ? " Sprawdź reguły Firestore z instrukcji poniżej."
+      : "";
+    setCloudStatus("Nie udało się zapisać gry w Firebase."+hint+" ("+((err&&err.code)||"błąd")+")","err");
+    return false;
+  }finally{
+    cloud.saving=false;
+    if(cloud.dirty && cloud.user) scheduleCloudSave(3000);
+  }
+}
+async function loadCloudSave(manual){
+  if(!cloud.user || !cloud.db) return false;
+  if(spinning || upgrading || (typeof battling!=="undefined" && battling)){
+    setCloudStatus("Poczekaj na zakończenie losowania, upgradera albo walki, a potem wczytaj zapis z chmury.","err");
+    return false;
+  }
+  try{
+    if(manual) setCloudStatus("Wczytywanie zapisu z Cloud Firestore…");
+    var snap=await cloudDoc().get();
+    if(!snap.exists){
+      setCloudStatus("Na tym koncie nie ma jeszcze zapisu. Wysyłam obecny postęp do Firebase…");
+      return saveCloudNow(false);
+    }
+    var data=snap.data();
+    if(!data || !data.S) throw new Error("bad-save");
+    cloud.suppressSave=true;
+    S=normalizeState(data.S);
+    uidSeq=data.uidSeq || (S.inventory.reduce(function(m,it){return Math.max(m,it.uid||0);},0)+1);
+    stakeUids=[]; targetRef=null;
+    afterChange(true);
+    cloud.suppressSave=false;
+    renderCodeStatus();
+    setCloudStatus("Wczytano zapis z Firebase dla konta "+(cloud.user.email||"gracz")+". Dalsze zmiany zapisują się automatycznie.","ok");
+    toast("Wczytano zapis z Firebase");
+    return true;
+  }catch(err){
+    cloud.suppressSave=false;
+    console.error(err);
+    var hint=err && err.code==="permission-denied"
+      ? " Sprawdź reguły Firestore z instrukcji poniżej."
+      : "";
+    setCloudStatus("Nie udało się wczytać zapisu z Firebase."+hint+" ("+((err&&err.code)||err.message||"błąd")+")","err");
+    return false;
+  }
+}
+function cloudAuthError(err){
+  var code=err && err.code;
+  if(code==="auth/invalid-email") return "Ten adres e-mail wygląda na nieprawidłowy.";
+  if(code==="auth/weak-password") return "Hasło jest za słabe — użyj co najmniej 6 znaków.";
+  if(code==="auth/email-already-in-use") return "Konto z tym e-mailem już istnieje. Użyj przycisku Zaloguj.";
+  if(code==="auth/invalid-credential" || code==="auth/wrong-password" || code==="auth/user-not-found")
+    return "Nieprawidłowy e-mail albo hasło. Jeśli nie masz konta, użyj przycisku Załóż konto.";
+  if(code==="auth/operation-not-allowed") return "Włącz w Firebase Authentication metodę E-mail/hasło.";
+  return "Błąd logowania Firebase ("+(code||"nieznany")+").";
+}
+async function cloudAuth(register){
+  if(!(await connectFirebase())) return;
+  var email=$("cloudEmail").value.trim(), password=$("cloudPassword").value;
+  if(!email || !password){
+    setCloudStatus("Wpisz e-mail i hasło konta gracza.","err"); return;
+  }
+  try{
+    setCloudStatus(register ? "Tworzenie konta gracza…" : "Logowanie…");
+    if(register) await cloud.auth.createUserWithEmailAndPassword(email,password);
+    else await cloud.auth.signInWithEmailAndPassword(email,password);
+    $("cloudPassword").value="";
+  }catch(err){
+    console.error(err);
+    setCloudStatus(cloudAuthError(err),"err");
+  }
+}
+$("cloudConnectBtn").addEventListener("click",connectFirebase);
+$("cloudLoginBtn").addEventListener("click",function(){ cloudAuth(false); });
+$("cloudRegisterBtn").addEventListener("click",function(){ cloudAuth(true); });
+$("cloudSaveBtn").addEventListener("click",function(){ saveCloudNow(true); });
+$("cloudLoadBtn").addEventListener("click",function(){ loadCloudSave(true); });
+$("cloudLogoutBtn").addEventListener("click",async function(){
+  if(cloud.timer){ clearTimeout(cloud.timer); cloud.timer=null; }
+  if(cloud.dirty) await saveCloudNow(false);
+  if(cloud.auth) await cloud.auth.signOut();
+  cloud.user=null; cloud.dirty=false;
+  updateCloudButtons();
+  setCloudStatus("Wylogowano. Postęp zostaje w Firebase; zaloguj się ponownie, aby go wczytać.");
+});
+
+/* ================= ZAPIS / POBIERANIE / RESET ================= */
+$("exportBtn").addEventListener("click",function(){
+  var code=btoa(unescape(encodeURIComponent(JSON.stringify({v:2,S:S,uidSeq:uidSeq}))));
+  $("saveBox").value=code; $("saveBox").select();
+  if(navigator.clipboard) navigator.clipboard.writeText(code).catch(function(){});
+  toast("Kod zapisu gotowy — skopiuj go i zachowaj!");
+});
+$("importBtn").addEventListener("click",function(){
+  try{
+    var data=JSON.parse(decodeURIComponent(escape(atob($("saveBox").value.trim()))));
+    if(spinning || upgrading || (typeof battling!=="undefined" && battling)) throw new Error("busy");
+    if(!data || !data.S || typeof data.S.coins!=="number" || !Array.isArray(data.S.inventory)) throw new Error("bad");
+    S=normalizeState(data.S); uidSeq=data.uidSeq|| (S.inventory.reduce(function(m,it){return Math.max(m,it.uid||0);},0)+1);
+    stakeUids=[]; targetRef=null;
+    toast("Zapis wczytany. Witaj z powrotem!");
+    sndWin(false); afterChange(true); renderCodeStatus();
+  }catch(e){ toast("Ten kod zapisu jest nieprawidłowy."); sndLose(); }
+});
+$("downloadBtn").addEventListener("click",function(){
+  var clone=document.documentElement.cloneNode(true);
+  var clean=function(sel){ var el=clone.querySelector(sel); if(el) el.innerHTML=""; };
+  ["#caseGrid","#invArea","#statsGrid","#achList","#toasts","#confetti","#modalBox","#shopGrid","#battleArena","#activeEffects","#upHistory","#upResult","#indexGrid","#indexSummary","#autoSellSummary","#autoSellStats"].forEach(clean);
+  clone.querySelectorAll("input,textarea").forEach(function(el){ el.value=""; el.removeAttribute("value"); });
+  var ov=clone.querySelector("#overlay"); if(ov) ov.classList.remove("open");
+  var gc=clone.querySelector("#goldenCoin"); if(gc){ gc.hidden=true; gc.removeAttribute("style"); }
+  clone.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active",v.id==="view-cases"); });
+  clone.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active",t.getAttribute("data-tab")==="cases"); });
+  var html="<!doctype html>\n"+clone.outerHTML;
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
+  a.download="symulator-skrzynek.html";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+  toast("Pobrano plik gry — wrzuć go na GitHub Pages jako index.html");
+});
+var resetArmed=false;
+$("resetBtn").addEventListener("click",function(){
+  if(spinning || upgrading || (typeof battling!=="undefined" && battling)){
+    toast("Poczekaj na zakończenie losowania, upgradera albo walki."); return;
+  }
+  if(!resetArmed){
+    resetArmed=true; this.textContent="Na pewno? Kliknij jeszcze raz, aby skasować postęp";
+    setTimeout(function(){ resetArmed=false; $("resetBtn").textContent="Zacznij od nowa"; },4000);
+    return;
+  }
+  S=freshState(); stakeUids=[]; targetRef=null; resetArmed=false;
+  this.textContent="Zacznij od nowa";
+  toast("Nowa gra! Masz 1 500 monet na start.");
+  afterChange(true); renderCodeStatus();
+});
+
+/* ================= NAWIGACJA I STEROWANIE ================= */
+function showTab(name){
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.classList.toggle("active",t.getAttribute("data-tab")===name);
+  });
+  document.querySelectorAll(".view").forEach(function(v){
+    v.classList.toggle("active",v.id==="view-"+name);
+  });
+  if(name==="inventory") renderInventory();
+  if(name==="index") renderIndex();
+  if(name==="upgrader") renderUpgrader();
+  if(name==="shop") renderShop();
+  if(name==="battle") renderBattle();
+  if(name==="earn") renderEarn();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click",function(){ showTab(t.getAttribute("data-tab")); });
+});
+document.querySelectorAll("#qtySeg button").forEach(function(b){
+  b.addEventListener("click",function(){
+    qty=+b.getAttribute("data-qty");
+    document.querySelectorAll("#qtySeg button").forEach(function(x){ x.classList.toggle("on",x===b); });
+    renderCaseButtons();
+  });
+});
+$("fastToggle").addEventListener("click",function(){
+  fastOpen=!fastOpen;
+  this.classList.toggle("on",fastOpen);
+  this.setAttribute("aria-pressed",fastOpen?"true":"false");
+});
+function renderSoundBtn(){
+  $("soundBtn").innerHTML = soundOn
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6"/></svg>';
+  $("soundBtn").setAttribute("aria-pressed",soundOn?"true":"false");
+}
+$("soundBtn").addEventListener("click",function(){ soundOn=!soundOn; renderSoundBtn(); if(soundOn) sndCoin(); });
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape") closeModal();
+});
+
+/* ================= START ================= */
+(function init(){
+  var top=CATALOG[CATALOG.length-1];
+  $("jackpotVal").textContent=n(top.value)+" monet";
+  $("jackpotName").textContent=top.name+" · "+caseById(top.caseId).name;
+  initBattleControls();
+  renderCases(); renderInventory(); renderIndex(); renderUpgrader(); renderShop(); renderBattle(); renderEarn();
+  renderCodeStatus(); updateCloudButtons(); renderSoundBtn(); renderHUD(false);
+  scheduleGolden(true);
+})();
+</script>
+</body>
+</html>
