@@ -9,6 +9,8 @@ https://g4m3r-official.github.io/g4case/
 ## Funkcje
 
 - 8 tematycznych skrzynek i 72 skiny, w tym Loteria 97%
+- każdy skin należy do konkretnej broni (np. AK-47, AWP, Karambit, M4A4, USP-S) i ma własny, unikalny design
+- Inspect 3D: obracaj i przybliżaj każdy skin w trójwymiarze, z animacją broni
 - animowane otwieranie skrzynek
 - ekwipunek, indeks skinów i automatyczna sprzedaż duplikatów
 - upgrader przyjmujący do 4 skinów
